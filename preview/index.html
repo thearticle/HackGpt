@@ -211,6 +211,20 @@ dialog::backdrop{background:var(--scrim)}
 #codex-log .codex-activity{color:var(--muted);font-size:12px}
 #messages #codex-log article.codex-activity{padding-block:0}
 #codex-log .codex-activity details{min-width:0;max-width:100%}
+#codex-log .command-summary details{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--panel)}
+#codex-log .command-summary{border:1px solid var(--line);border-radius:6px;padding:6px 9px;background:var(--panel)}
+#codex-log .command-summary-line{display:flex;align-items:center;gap:8px;color:var(--paper)}
+#codex-log .command-summary summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;color:var(--paper)}
+#codex-log .command-summary summary::-webkit-details-marker{display:none}
+.command-progress{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border:2px solid var(--line);border-radius:50%;font-size:10px;color:var(--paper)}
+.command-progress::before{content:'';position:absolute;inset:-2px;border-radius:50%;background:conic-gradient(var(--lime) calc(var(--command-progress,0) * 1%),transparent 0)}
+.command-progress::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--panel)}
+.command-progress>*{position:relative;z-index:1}
+.command-summary-list{display:none;gap:5px;margin-top:7px}
+html[data-command-details="true"] .command-summary-list{display:grid}
+.command-summary-list pre{white-space:pre-wrap;margin:0;padding:5px 7px;border:1px solid var(--line);border-radius:4px;color:var(--muted)}
+.command-added{color:#7dff8a}
+.command-removed{color:#ff7884}
 #codex-log pre{max-width:100%;max-height:min(42vh,360px);overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
 .codex-code{margin:10px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--ink)}
 .codex-code header{position:static;transform:none;margin:0;padding:0 8px;background:var(--panel);border-bottom:1px solid var(--line);pointer-events:auto}
@@ -495,8 +509,10 @@ article .pending-reply{color:var(--muted)}
 .appearance-options button[aria-pressed="true"]{background:var(--primary-bg);color:var(--primary-text);border-color:var(--primary-bg)}
 #appearance-update-status{display:block;margin:0 0 8px}
 @media(max-width:360px){.theme-swatches{grid-template-columns:repeat(4,minmax(0,1fr))}.theme-swatches button{max-width:48px;justify-self:center}}
-.font-size-label{display:flex;justify-content:space-between;align-items:center;color:var(--paper);font-size:13px}
-#chat-font-size{width:100%;margin:12px 0 0;accent-color:var(--lime)}
+.font-size-label{display:none}
+.font-size-control{display:flex;align-items:center;gap:8px;padding-top:8px}
+#chat-font-size{flex:1;width:auto;margin:0;accent-color:var(--lime)}
+#chat-font-size-value{flex:none;min-width:34px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--paper);font:inherit;font-size:12px;text-align:center;line-height:1;white-space:nowrap}
 #history-search,#codex-project-title{margin:0 0 6px}
 #codex-thread-title{margin:0}
 #history-count,#codex-thread-count{display:block;margin-bottom:6px}
@@ -796,13 +812,13 @@ html.android-app,.android-app body{height:100%;min-height:0;overflow:hidden;over
 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6V2h4m6 0h4v4m0 6v4h-4m-6 0H2v-4"/></svg>
 </button>
 <button id="immersive-toggle" class="appearance-icon" type="button" aria-label="Immersive" title="Immersive" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h12M9 3v8M6 8l3 3 3-3"/></svg></button>
+<button id="command-details-toggle" class="appearance-icon" type="button" aria-label="Show command details" title="Show command details" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.5"/><path d="M6 9h6M9 6v6"/></svg></button>
 <button id="appearance-credits" class="appearance-icon" type="button" aria-label="Creator credits" title="Creator credits"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="7"/><path d="M9 8v4m0-6h.01"/></svg></button>
 <button id="appearance-codex" class="appearance-icon" type="button" aria-label="Show Codex toolbar icon" title="Show Codex toolbar icon" aria-pressed="true" hidden><svg aria-hidden="true" width="20" height="20" viewBox="86 84 50 44" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><path d="M98 115c-11 0-10-14-2-15 1-9 12-12 18-5 6-3 13 1 13 7 8 4 4 17-4 17h-23c-3 0-4-2-2-4zM101 102l5 5-5 5m11 0h8"/></svg></button>
 <button id="appearance-update" class="appearance-icon" type="button" aria-label="Check for app update" title="Check for app update" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12V3m-3 3 3-3 3 3M3 12v3h12v-3"/></svg></button>
 </div>
 <small id="appearance-update-status" role="status"></small>
-<label class="font-size-label" for="chat-font-size">Chat font size <output id="chat-font-size-value" for="chat-font-size">16 px</output></label>
-<input id="chat-font-size" type="range" min="12" max="22" step="1" value="16">
+<div class="font-size-control"><output id="chat-font-size-value" for="chat-font-size">16 px</output><input id="chat-font-size" type="range" min="12" max="22" step="1" value="16" aria-label="Chat font size"></div>
 </dialog>
 <dialog id="history-dialog" aria-label="Chat history">
 <small id="history-count" aria-live="polite"></small>
@@ -2687,6 +2703,20 @@ const themeKey = 'neural-link.theme';
 const fontSizeKey = 'neural-link.chat-font-size';
 const enterToSend = find('enter-to-send');
 const enterToSendKey = 'neural-link.enter-to-send';
+const commandDetailsToggle = find('command-details-toggle');
+const commandDetailsKey = 'neural-link.command-details';
+function applyCommandDetails(enabled) {
+  document.documentElement.dataset.commandDetails = String(enabled);
+  commandDetailsToggle.setAttribute('aria-pressed', String(enabled));
+  commandDetailsToggle.title = enabled ? 'Hide command details' : 'Show command details';
+  commandDetailsToggle.setAttribute('aria-label', commandDetailsToggle.title);
+}
+applyCommandDetails(stored(commandDetailsKey) === 'true');
+commandDetailsToggle.onclick = () => {
+  const enabled = commandDetailsToggle.getAttribute('aria-pressed') !== 'true';
+  applyCommandDetails(enabled);
+  remember(commandDetailsKey, String(enabled));
+};
 
 function applyEnterToSend(enabled) {
   resetComposerHold();
@@ -2722,7 +2752,7 @@ function applyTheme(theme) {
 function applyFontSize(value) {
   fontSize.value = value;
   document.documentElement.style.setProperty('--chat-font-size', fontSize.value + 'px');
-  find('chat-font-size-value').textContent = fontSize.value + ' px';
+  find('chat-font-size-value').textContent = fontSize.value;
 }
 
 const savedTheme = stored(themeKey);
@@ -4561,6 +4591,20 @@ if (window.HackGptAndroid?.openAppUpdate) {
 (() => {
   const bridge = window.HackGptCodex;
   if (!bridge) return;
+  // Token-saving experiment flags are persisted per app, with a reversible
+  // default. Attachment deduplication is safe because prior thread history is
+  // authoritative. Context compaction remains explicit; it mutates the server
+  // thread and is never triggered automatically.
+  const optimizationKey = 'neural-link.codex.optimization-config';
+  const optimizationDefaults = {dedupeAttachments: true, compactHistory: false, cachedInstructions: false};
+  let optimizationConfig = optimizationDefaults;
+  try { optimizationConfig = {...optimizationDefaults, ...JSON.parse(stored(optimizationKey) || '{}')}; } catch { /* defaults */ }
+  window.hackGptOptimizationConfig = () => ({...optimizationConfig});
+  window.hackGptRollbackOptimizations = () => {
+    optimizationConfig = {...optimizationDefaults, dedupeAttachments: false, compactHistory: false, cachedInstructions: false};
+    remember(optimizationKey, JSON.stringify(optimizationConfig));
+    return {...optimizationConfig};
+  };
   const dialog = find('codex-dialog');
   const connect = find('codex-connect');
   const connectionDetails = find('codex-connection-details');
@@ -4855,6 +4899,25 @@ if (window.HackGptAndroid?.openAppUpdate) {
     return {left, progress, time};
   }
 
+  function threadTokenTotal() {
+    const total = threadTokenUsage?.groups?.reduce((sum, group) =>
+      sum + (Number.isFinite(group.totalTokens) ? group.totalTokens : 0), 0) ?? 0;
+    return total > 0 ? total : null;
+  }
+
+  function estimatedThreadTokens() {
+    if (!log?.textContent) return null;
+    const chars = log.textContent.trim().length;
+    return chars > 0 ? Math.max(1, Math.round(chars / 4)) : null;
+  }
+
+  function compactTokenCount(value) {
+    if (!Number.isFinite(value)) return '—';
+    if (value >= 1000000) return (value / 1000000).toFixed(value >= 10000000 ? 0 : 1) + 'M';
+    if (value >= 1000) return (value / 1000).toFixed(value >= 10000 ? 0 : 1) + 'k';
+    return Math.round(value).toLocaleString();
+  }
+
   const quotaRows = new Map();
   for (const [duration, label, calendar] of [[300, '5-hour', false], [10080, 'Weekly', true]]) {
     const row = document.createElement('div');
@@ -4910,8 +4973,16 @@ if (window.HackGptAndroid?.openAppUpdate) {
         const percentage = kind === 'quota' ? view.left : view.progress;
         half.querySelector('.quota-value').textContent = percentage == null ? '—' : Math.round(percentage) + '%';
         const detail = half.querySelector('.quota-detail');
-        detail.textContent = kind === 'quota' ? '— tok' : view.time;
-        detail.title = kind === 'quota' ? 'Token balance is not reported by Codex.' : view.time === 'Due' ? 'Reset due; awaiting updated quota.' : 'Time until reset';
+        const tokenTotal = threadTokenTotal();
+        const estimated = tokenTotal == null ? estimatedThreadTokens() : null;
+        detail.textContent = kind === 'quota' && duration === 300
+          ? tokenTotal == null ? estimated == null ? '— tok' : '~' + compactTokenCount(estimated) : compactTokenCount(tokenTotal)
+          : kind === 'quota' ? '—' : view.time;
+        detail.title = kind === 'quota' && duration === 300
+          ? tokenTotal == null
+            ? estimated == null ? 'Codex did not report thread token usage.' : 'Estimated from visible thread text; Codex did not report a token total.'
+            : 'Verified total tokens used by this thread; quota capacity is not reported.'
+          : kind === 'quota' ? 'Token balance is not reported by Codex.' : view.time === 'Due' ? 'Reset due; awaiting updated quota.' : 'Time until reset';
         const meter = half.querySelector('.quota-meter');
         meter.classList.toggle('is-unknown', percentage == null);
         if (percentage == null) meter.removeAttribute('aria-valuenow');
@@ -5055,6 +5126,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
   const codexAttach = find('codex-attach');
   const codexFiles = new Map();
   const pendingCodexFiles = new Map();
+  const sentCodexFiles = new Map();
   let regularAttachments = [], approvalMode = 'ask';
 
   function showApprovalMode() {
@@ -5088,6 +5160,30 @@ if (window.HackGptAndroid?.openAppUpdate) {
     const key = sessionKey('attachments', threadId);
     if (!codexFiles.has(key)) codexFiles.set(key, []);
     return codexFiles.get(key);
+  }
+
+  function codexFileFingerprint(file) {
+    return [file.name, file.size, file.mime, file.kind, file.data?.length || 0,
+      file.data?.slice(0, 48) || '', file.data?.slice(-48) || ''].join('|');
+  }
+
+  function sentCodexFileSet() {
+    const key = sessionKey('sent-files', threadId);
+    if (!sentCodexFiles.has(key)) {
+      let values = [];
+      try { values = JSON.parse(stored(key) || '[]'); } catch { /* reset malformed state */ }
+      sentCodexFiles.set(key, new Set(Array.isArray(values) ? values : []));
+    }
+    return sentCodexFiles.get(key);
+  }
+
+  function rememberSentCodexFiles(files) {
+    const key = sessionKey('sent-files', threadId);
+    const values = sentCodexFileSet();
+    for (const file of files) values.add(codexFileFingerprint(file));
+    const bounded = [...values].slice(-24);
+    sentCodexFiles.set(key, new Set(bounded));
+    remember(key, JSON.stringify(bounded));
   }
 
   codexAttach.onclick = () => {
@@ -5491,8 +5587,54 @@ if (window.HackGptAndroid?.openAppUpdate) {
     }, 100));
   }
 
+  const commandSummaries = new WeakMap();
+  function appendCommandSummary(label, value, target) {
+    const status = label.split('·').pop().trim().toLowerCase();
+    let state = commandSummaries.get(target);
+    if (!state) {
+      const row = append('Codex', '', target);
+      row.classList.add('codex-activity', 'command-summary');
+      const heading = document.createElement('div');
+      heading.className = 'command-summary-line';
+      const progress = document.createElement('span');
+      progress.className = 'command-progress';
+      const count = document.createElement('span');
+      progress.append(count);
+      const text = document.createElement('span');
+      heading.append(progress, text);
+      const list = document.createElement('div');
+      list.className = 'command-summary-list';
+      row.replaceChildren(heading, list);
+      state = {row, text, progress, count, list, total: 0, completed: 0, failed: 0, added: 0, removed: 0};
+      commandSummaries.set(target, state);
+    }
+    state.total += 1;
+    if (status === 'completed') state.completed += 1;
+    if (status === 'failed') state.failed += 1;
+    const item = document.createElement('pre');
+    item.textContent = label + (value ? '\n' + value : '');
+    state.list.append(item);
+    const lines = String(value || '').split(/\r?\n/);
+    state.added += lines.filter(line => /^\s*\+[^+]/.test(line)).length;
+    state.removed += lines.filter(line => /^\s*-[^-]/.test(line)).length;
+    const done = state.completed + state.failed;
+    const percent = state.total ? Math.round(done / state.total * 100) : 0;
+    state.progress.style.setProperty('--command-progress', percent);
+    state.count.textContent = state.total;
+    const changes = document.createElement('span');
+    changes.innerHTML = '<span class="command-added">+' + state.added + '</span> / <span class="command-removed">−' + state.removed + '</span>';
+    state.text.textContent = done === state.total
+      ? 'Task finished · ' + state.total + ' total · '
+      : 'Task progress · ' + done + '/' + state.total + ' · ';
+    state.text.append(changes);
+  }
+
   function appendActivity(label, value, target) {
     if (!value) return;
+    if (label.startsWith('Command ·')) {
+      appendCommandSummary(label, value, target);
+      return;
+    }
     const row = append(label, value, target);
     row.classList.add('codex-activity');
     const details = document.createElement('details');
@@ -5766,7 +5908,8 @@ if (window.HackGptAndroid?.openAppUpdate) {
       const order = threadOrder();
       order.delete(id);
       rememberThreadOrder(order);
-      for (const kind of ['draft', 'pending', 'model']) remember(sessionKey(kind, id), '');
+      for (const kind of ['draft', 'pending', 'model', 'sent-files']) remember(sessionKey(kind, id), '');
+      sentCodexFiles.delete(sessionKey('sent-files', id));
       codexFiles.delete(sessionKey('attachments', id));
       pendingCodexFiles.delete(sessionKey('pending', id));
       const snapshotKey = sessionKey('snapshot', id);
@@ -6478,6 +6621,9 @@ if (window.HackGptAndroid?.openAppUpdate) {
   async function send() {
     const fileList = attachments;
     const files = [...fileList];
+    const sentFiles = optimizationConfig.dedupeAttachments ? sentCodexFileSet() : new Set();
+    const newFiles = optimizationConfig.dedupeAttachments
+      ? files.filter(file => !sentFiles.has(codexFileFingerprint(file))) : files;
     const draft = prompt.value.trim();
     const message = draft || (files.length ? 'Review the attached files.' : '');
     if (!message || busy || handoffBusy || syncOperations.size || cachedView || observingActive || readingFiles || !connected || connecting) return;
@@ -6507,7 +6653,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
     try {
       await rpc('turn/start', {
         threadId,
-        input: [{type: 'text', text: message, text_elements: []}, ...files.map(file =>
+        input: [{type: 'text', text: message, text_elements: []}, ...newFiles.map(file =>
           file.kind === 'image' ? {type: 'image', url: 'data:' + file.mime + ';base64,' + file.data}
             : {type: 'text', text: 'Attachment: ' + file.name + '\n\n' + file.data, text_elements: []})],
         ...(connectionMode === 'antigravity' ? ((codexModel.value || codexEffort.value) && {model: antigravityModel()}) : {
@@ -6515,6 +6661,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
           ...(codexEffort.value && {effort: codexEffort.value})
         })
       });
+      if (optimizationConfig.dedupeAttachments && files.length) rememberSentCodexFiles(files);
       remember(pendingKey, '');
       clearSentAttachments(pendingKey);
       if (stored(draftKey) === message) {
@@ -6548,6 +6695,12 @@ if (window.HackGptAndroid?.openAppUpdate) {
       onError(error);
     });
   }
+  window.hackGptCompactThread = async () => {
+    if (!optimizationConfig.compactHistory || !connected || busy || !threadId) return false;
+    await rpc('thread/compact/start', {threadId});
+    await openThread(threadId);
+    return true;
+  };
   sync();
 })();
 </script>

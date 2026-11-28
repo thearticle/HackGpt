@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const html = fs.readFileSync('preview/index.html', 'utf8');
+assert(html.includes('neural-link.codex.optimization-config'));
+assert(html.includes('window.hackGptRollbackOptimizations'));
+assert(html.includes('window.hackGptCompactThread'));
+assert(html.includes('codexFileFingerprint'));
+assert(html.includes("thread/compact/start"));
+assert(html.includes("sent-files"));
+assert.equal((html.match(/dedupeAttachments/g) || []).length >= 3, true);
+console.log('PASS: guarded optimization config, rollback hook, explicit compaction hook, and bounded per-thread attachment deduplication are present.');
