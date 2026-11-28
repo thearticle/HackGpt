@@ -1,0 +1,17 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../preview/index.html'),'utf8');
+const start=html.indexOf('  function modelSliderOrder(');
+const end=html.indexOf('  function updateModelChoices(',start);
+const context=vm.createContext({});vm.runInContext(html.slice(start,end),context);
+const models=[{model:'gpt-6.2-pro'},{model:'gpt-6.1-sol'},{model:'gpt-5.3'},{model:'gpt-5.1-mini'}];
+assert.equal(Array.from(context.modelSliderOrder(models),item=>item.model).join(','),'gpt-5.1-mini,gpt-5.3,gpt-6.1-sol,gpt-6.2-pro');
+assert.equal(models[0].model,'gpt-6.2-pro','sorting must not mutate server catalog');
+const unknown=[{model:'custom-z'},{model:'custom-a'},{model:'custom-b'}];
+assert.equal(Array.from(context.modelSliderOrder(unknown),item=>item.model).join(','),'custom-z,custom-a,custom-b');
+assert.equal(context.modelSliderOrder([]).length,0);
+const names=[{model:'gpt-6.10'},{model:'gpt-6.2'},{model:'gpt-6.1'}];
+assert.equal(Array.from(context.modelSliderOrder(names),item=>item.model).join(','),'gpt-6.1,gpt-6.2,gpt-6.10');
+console.log('PASS: model slider sorts recognizable tier/version names, preserves unknown server order and source catalog, and handles empty catalogs.');

@@ -170,6 +170,10 @@ final class ProviderBridge {
         return activity.fullScreenTopInset();
     }
 
+    @JavascriptInterface public float regularLogoCenter() {
+        return activity.regularLogoCenter();
+    }
+
     @JavascriptInterface public void saveChatExport(String name, String content, boolean archive) {
         if (closed || content == null || content.length() > 8_000_000
                 || !ChatMarkdownArchive.validName(name, archive ? ".zip" : ".md")) return;

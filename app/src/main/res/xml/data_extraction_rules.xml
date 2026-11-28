@@ -3,6 +3,7 @@
         <exclude domain="root" path="app_webview/" />
         <exclude domain="sharedpref" path="provider-vault.xml" />
         <exclude domain="sharedpref" path="codex-vault.xml" />
+        <exclude domain="sharedpref" path="codex-snapshot-cache.xml" />
         <exclude domain="sharedpref" path="chatgpt-vault.xml" />
         <exclude domain="sharedpref" path="chatgpt-host.xml" />
     </cloud-backup>
@@ -10,6 +11,7 @@
         <exclude domain="root" path="app_webview/" />
         <exclude domain="sharedpref" path="provider-vault.xml" />
         <exclude domain="sharedpref" path="codex-vault.xml" />
+        <exclude domain="sharedpref" path="codex-snapshot-cache.xml" />
         <exclude domain="sharedpref" path="chatgpt-vault.xml" />
         <exclude domain="sharedpref" path="chatgpt-host.xml" />
     </device-transfer>

@@ -39,8 +39,13 @@ try {
     $all.data | Group-Object cwd | Select-Object Count,Name | Format-Table -AutoSize
     $thread = $explicit.data | Select-Object -First 1
     if ($thread) {
+        $watch = [Diagnostics.Stopwatch]::StartNew()
+        $metadataOnly = Invoke-Rpc 'thread/read' @{threadId=$thread.id;includeTurns=$false}
+        $metadataMs = $watch.ElapsedMilliseconds
+        if ($metadataOnly.thread.id -ne $thread.id) { throw 'Metadata read returned another thread.' }
+        $watch.Restart()
         $page = Invoke-Rpc 'thread/turns/list' @{threadId=$thread.id;limit=5;sortDirection='desc';itemsView='full'}
-        [pscustomobject]@{HistoryThread=$thread.id;PagedTurns=@($page.data).Count;OlderHistoryAvailable=[bool]$page.nextCursor} | ConvertTo-Json
+        [pscustomobject]@{HistoryThread=$thread.id;MetadataReadMs=$metadataMs;HistoryPageMs=$watch.ElapsedMilliseconds;PagedTurns=@($page.data).Count;OlderHistoryAvailable=[bool]$page.nextCursor;ResumeRequiredForReading=$false} | ConvertTo-Json
         $sessionDirectory = Join-Path $env:USERPROFILE '.codex\sessions'
         $localSession = Get-ChildItem -LiteralPath $sessionDirectory -Recurse -File -Filter "*$($thread.id).jsonl" | Select-Object -First 1
         if (!$localSession) { throw 'Server thread was not found in the desktop session environment.' }

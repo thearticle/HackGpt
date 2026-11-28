@@ -22,11 +22,36 @@ final class CodexBridge {
 
     private final WebView web;
     private final CredentialVault vault;
+    private final ThreadSnapshotCache snapshotCache;
     private WebSocket socket;
+    // UI-thread queue keeps large responses and subsequent notifications in wire order.
+    private final java.util.ArrayDeque<Runnable> deliveries = new java.util.ArrayDeque<>();
+    private boolean delivering;
+    private long receivedMessages;
+    private long deliveredMessages;
+    private int lastMessageChars;
+
+    @JavascriptInterface public synchronized String transportStatus() {
+        return "Android received " + receivedMessages + ", delivered " + deliveredMessages
+                + ", last response " + lastMessageChars + " chars";
+    }
+    private static final int SCRIPT_CHUNK_CHARS = 16 * 1024;
 
     CodexBridge(WebView web) {
         this.web = web;
         vault = new CredentialVault(web.getContext(), "codex-vault");
+        snapshotCache = new ThreadSnapshotCache(web.getContext());
+    }
+
+    @JavascriptInterface public void loadThreadSnapshot(String key, int revision) {
+        if (key == null || key.length() > 8192) return;
+        snapshotCache.load(key, data -> web.post(() -> web.evaluateJavascript(
+                "window.hackGptCodexSnapshot?.(" + revision + "," + JSONObject.quote(data)
+                        .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")", null)));
+    }
+
+    @JavascriptInterface public void saveThreadSnapshot(String key, String data) {
+        snapshotCache.save(key, data);
     }
 
     private static final String NOTIFICATION_CHANNEL = "codex-task-status";
@@ -141,6 +166,8 @@ final class CodexBridge {
             return "Could not read the connection settings on this device.";
         }
         disconnect();
+        receivedMessages = deliveredMessages = 0;
+        lastMessageChars = 0;
         Request request = new Request.Builder().url(url)
                 .header("Authorization", "Bearer " + token).build();
         socket = CLIENT.newWebSocket(request, new WebSocketListener() {
@@ -159,6 +186,12 @@ final class CodexBridge {
             }
 
             @Override public void onMessage(WebSocket ws, String message) {
+                synchronized (CodexBridge.this) {
+                    if (socket != ws) return;
+                    receivedMessages++;
+                    lastMessageChars = message.length();
+                }
+                android.util.Log.i("HackGptTransport", "received chars=" + message.length());
                 emit(ws, "message", message);
             }
 
@@ -177,7 +210,13 @@ final class CodexBridge {
     }
 
     @JavascriptInterface public synchronized boolean send(String message) {
-        return socket != null && socket.send(message);
+        if (socket == null) return false;
+        try {
+            JSONObject request = new JSONObject(message);
+            android.util.Log.i("HackGptTransport", "send id=" + request.opt("id")
+                    + " method=" + request.optString("method"));
+        } catch (Exception ignored) { /* Never log request contents or credentials. */ }
+        return socket.send(message);
     }
 
     @JavascriptInterface public synchronized void loadAntigravityMetadata(String endpoint, int revision) {
@@ -226,13 +265,62 @@ final class CodexBridge {
 
     private void emit(WebSocket source, String kind, String data) {
         web.post(() -> {
-            synchronized (this) {
-                if (socket != source) return;
-                if ("closed".equals(kind)) socket = null;
-                web.evaluateJavascript("window.hackGptCodexEvent("
-                        + JSONObject.quote(kind) + "," + JSONObject.quote(data)
-                        .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029") + ")", null);
+            deliveries.add(() -> {
+                synchronized (this) {
+                    if (socket != source) {
+                        deliveryFinished();
+                        return;
+                    }
+                }
+                deliverChunk(source, kind, data, 0);
+            });
+            if (!delivering) {
+                delivering = true;
+                deliveries.remove().run();
             }
         });
+    }
+
+    private static String quoteScript(String value) {
+        return JSONObject.quote(value).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
+    }
+
+    private void deliverChunk(WebSocket source, String kind, String data, int offset) {
+        synchronized (this) {
+            if (socket != source) {
+                web.evaluateJavascript("delete window.__hackGptWireChunks", null);
+                deliveryFinished();
+                return;
+            }
+        }
+        int end = Math.min(data.length(), offset + SCRIPT_CHUNK_CHARS);
+        // Do not split a UTF-16 surrogate pair across evaluateJavascript calls.
+        if (end < data.length() && end > offset && Character.isHighSurrogate(data.charAt(end - 1))) end--;
+        final int next = end;
+        boolean last = end == data.length();
+        String script = (offset == 0 ? "window.__hackGptWireChunks=[];" : "")
+                + "window.__hackGptWireChunks.push(" + quoteScript(data.substring(offset, end)) + ");"
+                + (last ? "(()=>{const data=window.__hackGptWireChunks.join('');"
+                    + "delete window.__hackGptWireChunks;window.hackGptCodexEvent("
+                    + quoteScript(kind) + ",data)})()" : "");
+        // Await each IPC call: never submit a megabyte-sized JavaScript transaction.
+        web.evaluateJavascript(script, ignored -> {
+            if (last) {
+                synchronized (this) {
+                    if (socket == source) {
+                        if ("message".equals(kind)) deliveredMessages++;
+                        if ("closed".equals(kind)) socket = null;
+                    }
+                }
+                deliveryFinished();
+            } else {
+                deliverChunk(source, kind, data, next);
+            }
+        });
+    }
+
+    private void deliveryFinished() {
+        if (deliveries.isEmpty()) delivering = false;
+        else web.post(() -> deliveries.remove().run());
     }
 }

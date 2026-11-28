@@ -39,6 +39,7 @@ public final class MainActivity extends Activity {
     private int fileRequestCode;
     private volatile boolean fullScreen;
     private volatile float fullScreenTopInset;
+    private volatile float regularLogoCenter;
     private android.window.OnBackInvokedCallback backCallback;
 
     @Override public void onCreate(Bundle state) {
@@ -47,6 +48,7 @@ public final class MainActivity extends Activity {
             WebView.setWebContentsDebuggingEnabled(true);
         }
         web = new WebView(this);
+        web.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
         root = new FrameLayout(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         if (Build.VERSION.SDK_INT >= 30) {
@@ -61,9 +63,13 @@ public final class MainActivity extends Activity {
                 view.setPadding(Math.max(system.left, cutout.left), top,
                         Math.max(system.right, cutout.right), Math.max(system.bottom, cutout.bottom));
                 updateFullScreenTopInset(fullScreen ? Math.max(0, cutout.top - top) : 0);
-                return insets;
+                updateRegularLogoCenter();
+                // Root padding already handles system bars and the keyboard.
+                // Do not let WebView apply the same insets a second time.
+                return WindowInsets.CONSUMED;
             });
         }
+        root.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateRegularLogoCenter());
         var settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -163,6 +169,28 @@ public final class MainActivity extends Activity {
 
     float fullScreenTopInset() {
         return fullScreenTopInset;
+    }
+
+    float regularLogoCenter() {
+        return regularLogoCenter;
+    }
+
+    private void updateRegularLogoCenter() {
+        int height = getResources().getDisplayMetrics().heightPixels;
+        int bottom = 0;
+        if (Build.VERSION.SDK_INT >= 30) {
+            height = getWindowManager().getCurrentWindowMetrics().getBounds().height();
+            var insets = root.getRootWindowInsets();
+            if (insets != null) {
+                // IME insets are deliberately excluded: keyboard/composer changes
+                // must not move the regular-chat watermark's screen anchor.
+                bottom = insets.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.displayCutout()).bottom;
+            }
+        }
+        float center = (height - root.getPaddingTop() - bottom) / (2f * getResources().getDisplayMetrics().density);
+        if (center <= 0 || center == regularLogoCenter) return;
+        regularLogoCenter = center;
+        web.evaluateJavascript("window.hackGptApplyLogoCenter?.(" + center + ")", null);
     }
 
     private void updateFullScreenTopInset(int pixels) {
@@ -385,6 +413,11 @@ public final class MainActivity extends Activity {
             String result = message;
             runOnUiThread(() -> android.widget.Toast.makeText(this, result, android.widget.Toast.LENGTH_SHORT).show());
         }, "chat-file-export").start();
+    }
+
+    @Override protected void onPause() {
+        if (web != null) web.evaluateJavascript("window.hackGptCodexPause?.()", null);
+        super.onPause();
     }
 
     @Override protected void onDestroy() {

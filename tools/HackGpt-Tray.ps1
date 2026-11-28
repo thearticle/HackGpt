@@ -29,7 +29,7 @@ function Enable-Connection {
         [IO.File]::WriteAllText($tokenFile, [Convert]::ToBase64String($bytes))
     }
     if (!(Get-Server)) {
-        $arguments = 'app-server --listen ws://127.0.0.1:4500 --ws-auth capability-token --ws-token-file "' + $tokenFile + '"'
+        $arguments = '-c thread_unload_delay_secs=0 app-server --listen ws://127.0.0.1:4500 --ws-auth capability-token --ws-token-file "' + $tokenFile + '"'
         Start-Process -FilePath $codex -ArgumentList $arguments -WorkingDirectory $project -WindowStyle Hidden -RedirectStandardOutput (Join-Path $appDir 'server.log') -RedirectStandardError (Join-Path $appDir 'server-error.log')
         $deadline = [DateTime]::UtcNow.AddSeconds(10)
         while (!(Get-Server)) {

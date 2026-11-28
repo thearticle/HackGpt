@@ -29,7 +29,7 @@ async function run({fail = false, stale = false, saved = 'saved-large-thread', r
   return {context, calls};
 }
 (async () => {
-  const refreshStart = html.indexOf('  async function refresh() {', start - 20000);
+  const refreshStart = html.indexOf('  async function refresh() {');
   const refreshEnd = html.indexOf('  const renameThreadForm', refreshStart);
   const pages = [
     {data: [{id: 'first', name: 'First'}], nextCursor: 'page2'},
@@ -79,9 +79,10 @@ async function run({fail = false, stale = false, saved = 'saved-large-thread', r
   assert(!stale.calls.includes('picker'));
   assert.equal(stale.context.connected, false);
   const syncStart = html.indexOf('  async function refreshWorkspace() {');
-  const syncEnd = html.indexOf('  async function openThread(id)', syncStart);
+  const syncEnd = html.indexOf('  function renderHistoryTurn(', syncStart);
   const syncCalls = [];
   const workspace = {connected: true, connecting: false, document: {hidden: false}, busy: false,
+    syncOperations: new Set(), sync() {},
     connectionAttempt: 1, threadId: 'desktop-thread',
     refresh: async () => syncCalls.push('list'), openThread: async id => syncCalls.push(id)};
   vm.createContext(workspace);
@@ -97,6 +98,10 @@ async function run({fail = false, stale = false, saved = 'saved-large-thread', r
   workspace.refresh = async () => { workspace.connectionAttempt++; };
   await workspace.refreshWorkspace();
   assert.equal(syncCalls.length, 0, 'stale refresh must not restore another connection');
+  assert.equal(workspace.syncOperations.size, 0);
+  workspace.refresh = async () => { throw new Error('offline'); };
+  await assert.rejects(workspace.refreshWorkspace(), /offline/);
+  assert.equal(workspace.syncOperations.size, 0, 'a failed refresh must restore the normal status row');
   for (const script of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(script[1]);
   console.log('PASS: workspace refresh, saved-thread handoff, restore failure fallback, busy/stale guards, pagination, path validation, and script syntax.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

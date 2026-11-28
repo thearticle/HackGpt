@@ -154,15 +154,34 @@ dialog{width:min(390px,calc(100% - 24px));background:var(--panel);color:var(--pa
 dialog::backdrop{background:var(--scrim)}
 #codex-dialog{width:min(420px,calc(100% - 28px));max-height:calc(100% - 28px);padding:14px}
 #codex-dialog form{display:grid;gap:8px}
+#codex-dialog.connection-picker{width:min(260px,calc(100% - 28px))}
+#codex-connection-details{display:grid;gap:8px}
+#codex-connection-details[hidden]{display:none}
 #codex-settings[hidden]{display:none}
-#codex-connect-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:8px}
-#codex-status{text-align:center;overflow-wrap:anywhere}
+#codex-connect-row{display:flex;justify-content:flex-end;align-items:center;gap:4px;border:1px solid var(--line);border-radius:5px;padding:4px;min-width:0}
+#codex-connect-row button{display:grid;place-items:center;flex:none;width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--lime)}
+#codex-connect-row svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#codex-connect-row button[aria-pressed="true"] svg .icon-body{fill:var(--lime)}
+#codex-connect-row button[aria-pressed="true"] svg .icon-mark{stroke:var(--ink)}
+#codex-status{display:grid;place-items:center;flex:none;width:32px;height:44px;color:var(--muted)}
+#codex-status::before{content:"";width:11px;height:11px;border:1px solid currentColor;border-radius:50%}
 #codex-status[data-connected="true"]{color:var(--lime)}
+#codex-status[data-connected="true"]::before{background:currentColor}
+#codex-status[data-connecting="true"]::before{background:none;border-inline-end-color:transparent;animation:codex-spin .85s linear infinite}
 #codex-connection-error{margin:0;color:var(--warning);font-size:12px}
 #codex-connection-error:empty{display:none}
 #codex-status,#codex-session-status{margin:0}
 #codex-session{min-width:0;overflow-wrap:anywhere}
 #codex-session{flex:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;column-gap:8px}
+.codex-mode #chat-status{min-height:26px}
+.codex-mode #codex-session{padding-inline-end:32px}
+.codex-mode #codex-session-status{position:absolute;top:0;left:calc(100% - 16px);transform:translateX(-50%);transition:left 320ms cubic-bezier(.2,.7,.2,1)}
+#codex-sync-label{position:absolute;left:calc(50% + 14px);white-space:nowrap;font-size:12px;font-weight:normal;opacity:0;pointer-events:none;transition:opacity 120ms ease}
+.codex-mode #chat-status>:not(#codex-session),.codex-mode #codex-session>:not(#codex-session-status){transition:opacity 160ms ease 160ms}
+.codex-mode #chat-status.is-codex-syncing>:not(#codex-session),.codex-mode #chat-status.is-codex-syncing #codex-session>:not(#codex-session-status){opacity:0;pointer-events:none;transition-delay:0s}
+.codex-mode #chat-status.is-codex-syncing #codex-session-status{left:calc(50% - 29px)}
+.codex-mode #chat-status.is-codex-syncing #codex-sync-label{opacity:1;transition-delay:80ms}
+@media(prefers-reduced-motion:reduce){.codex-mode #codex-session-status,#codex-sync-label,.codex-mode #chat-status>:not(#codex-session),.codex-mode #codex-session>:not(#codex-session-status){transition:none}}
 #codex-thread-name{position:absolute;inset-inline-start:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 68px);padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--lime);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity 220ms ease,visibility 0s linear 220ms}
 .codex-mode #chat-toolbar.toolbar-tucked #codex-thread-name:not(:empty){opacity:1;visibility:visible;transition-delay:0s}
 @media(prefers-reduced-motion:reduce){#codex-thread-name{transition:none}}
@@ -175,7 +194,15 @@ dialog::backdrop{background:var(--scrim)}
 @keyframes codex-spin{to{transform:rotate(360deg)}}
 :is(#codex-session-status,#stop-response):disabled{opacity:1;cursor:default}
 #codex-session-detail{color:var(--muted)}
+#codex-handoff-notice{flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:5px;padding:8px;font-size:12px;margin-block:6px}
+#codex-handoff-notice[hidden]{display:none}
+#codex-handoff-message{flex:1;min-width:0;overflow-wrap:anywhere}
+#codex-handoff-retry{flex:none;min-height:44px;padding:6px 10px}
 #codex-log article.codex-answer{min-width:0;width:100%;max-width:100%;flex:none}
+#codex-log .codex-image-card .reply-image{max-height:360px;object-fit:contain;object-position:left center}
+#codex-log .codex-image-card .image-retry{margin-top:8px;min-height:32px}
+#codex-older-history{align-self:center;min-height:32px;margin:8px 0;flex:none}
+#codex-older-history[hidden]{display:none}
 #codex-log .codex-answer{--lime:light-dark(#25631b,#aff65c);border-inline-start:2px solid var(--lime);padding-inline-start:10px}
 #codex-log .codex-answer.antigravity-answer{--lime:light-dark(#145aab,#85beff);--line:color-mix(in srgb,var(--lime) 42%,transparent);--panel:color-mix(in srgb,var(--lime) 10%,var(--ink))}
 #codex-log .codex-answer>small:first-child{color:var(--lime)}
@@ -196,25 +223,54 @@ dialog::backdrop{background:var(--scrim)}
 #codex-log pre:focus-visible{outline:1px solid var(--lime);outline-offset:2px}
 #codex-log details>summary{cursor:pointer;color:var(--lime)}
 #codex-dialog select{width:100%;font:inherit;color:var(--paper);background:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px}
-#codex-approval-panel{display:grid;gap:6px} #codex-approval-panel[hidden]{display:none}
-#codex-approval-panel small{line-height:1.4}
-#codex-approval-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}#codex-approval-mode button[aria-pressed="true"]{background:var(--primary-bg);color:var(--primary-text)}
+#codex-connect-row button[hidden]{display:none}
+#codex-connect-row > :is(button,#codex-status){flex:1;min-width:0;width:auto}
 #codex-connection-modes:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #codex-connection-modes button[aria-pressed="true"]{background:var(--primary-bg);color:var(--primary-text)}
-#codex-connect.is-new-setting :is(#codex-model-panel,#codex-notifications,#codex-approval-panel,#codex-status){display:none}
+#codex-connection-modes button{display:grid;place-items:center;min-height:52px;touch-action:manipulation;user-select:none;-webkit-touch-callout:none}
+#codex-connection-modes svg{width:26px;height:26px}
+#codex-connect.is-new-setting :is(#codex-model-panel,#codex-notifications,#codex-approval-toggle,#codex-status){display:none}
 #codex-session-detail{order:2;width:100%}
 #codex-quick-controls{display:flex;align-items:center;gap:4px;flex:none}
 #codex-quick-controls button{min-height:26px;padding:0 3px;border:0;background:transparent;color:var(--lime);white-space:nowrap;font-size:11px}
 #codex-model-status{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
 #codex-model-panel{display:grid;gap:6px}
 #codex-model-panel[hidden]{display:none}
-#codex-model-options{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}
-#codex-model-options label{display:grid;gap:4px;min-width:0;font-size:12px}
+#codex-model-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#codex-model-options label{display:grid;grid-template-rows:auto 32px;gap:2px;min-width:0;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:3px 8px}
+#codex-dialog #codex-effort{width:100%;min-width:0;min-height:32px;border:0;padding:0;background:transparent}
+.codex-model-scale{position:relative;min-width:0}
+#codex-model-dots{position:absolute;inset:24px 8px auto;display:flex;justify-content:space-between;pointer-events:none}
+#codex-model-dots i{width:3px;height:3px;border-radius:50%;background:var(--muted)}
+#codex-model-dots i[data-selected="true"]{background:var(--lime)}
+#codex-model-options #codex-model[hidden]{display:none}
+#codex-model-label{overflow-wrap:anywhere;min-height:18px}
+#codex-dialog #codex-model-slider{width:100%;min-height:28px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--lime)}
 #codex-quota-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #codex-quota{white-space:pre-line}
+#codex-quota-meters{width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+#codex-quota-meters[hidden],#codex-quota-meters .quota-window[hidden]{display:none}
+.quota-window{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);align-items:center;gap:8px;max-width:560px;margin-inline:auto}
+.quota-window+.quota-window{margin-top:12px}
+.quota-half{display:grid;align-items:center;gap:8px;min-width:0;text-align:center}
+.quota-half[data-kind="quota"]{--quota-color:light-dark(#1764ba,#73b8ff);grid-template-columns:6.5ch minmax(8px,1fr) 4ch}
+.quota-half[data-kind="reset"]{--quota-color:light-dark(#bd3038,#ff7c85);grid-template-columns:4ch minmax(8px,1fr) 6.5ch}
+.quota-detail,.quota-value{white-space:nowrap;font:inherit;font-weight:normal}
+.quota-detail{color:var(--muted)}
+.quota-meter{width:100%;height:6px;min-width:8px;border-radius:999px;background:color-mix(in srgb,var(--paper) 12%,var(--ink))}
+.quota-fill{position:relative;height:100%;width:0;border-radius:inherit;background:var(--quota-color);transition:width 220ms ease}
+.quota-fill::after{content:"";position:absolute;right:0;top:50%;width:8px;height:8px;border-radius:50%;background:var(--quota-color);transform:translate(50%,-50%)}
+.quota-half[data-kind="quota"] .quota-fill{margin-inline-start:auto}
+.quota-half[data-kind="quota"] .quota-fill::after{right:auto;left:0;transform:translate(-50%,-50%)}
+.quota-meter.is-unknown .quota-fill::after{display:none}
+.quota-symbol{display:grid;place-items:center;color:var(--muted)}
+.quota-symbol svg{width:16px;height:16px}
+@media(max-width:380px){#codex-quota-meters{font-size:11px}.quota-half{gap:5px}.quota-window{gap:6px}}
+@media(prefers-reduced-motion:reduce){.quota-fill{transition:none}}
 .codex-quota-clock{font-size:16px;line-height:1;vertical-align:middle}
-#codex-quick-controls #codex-refresh{display:grid;place-items:center}
-#codex-notifications[hidden]{display:none}#codex-notifications[aria-pressed="true"]{border-color:var(--lime)}
+#codex-quick-controls #codex-refresh:not([hidden]){display:grid;place-items:center}
+#codex-quick-controls button[hidden],#codex-quota-badges>span[hidden]{display:none}
+#codex-notifications[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){:is(#codex-session-status,#stop-response)[data-state="working"]::before{animation:none}}
 #codex-session small:empty{display:none}
 .codex-thread-open[aria-pressed="true"]{border-color:var(--lime)}
@@ -388,7 +444,7 @@ dialog::backdrop{background:var(--scrim)}
 .model-group button{overflow-wrap:anywhere}
 #settings .key-field input[data-saved-key="true"]::placeholder{color:var(--paper);letter-spacing:2px}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
-#empty{display:grid;place-items:center;min-height:100%;margin:0;background:none;border:0;padding:14px;pointer-events:none}
+#empty{position:fixed;left:50%;top:var(--regular-logo-center,50%);transform:translate(-50%,-50%);display:grid;place-items:center;width:min(248px,100%);min-height:0;margin:0;background:none;border:0;padding:14px;pointer-events:none}
 #empty>div{display:grid;justify-items:center;max-width:100%}
 #empty canvas{display:block;width:min(220px,70vw);height:auto;opacity:.38}
 #pending-files,.message-files{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
@@ -486,10 +542,12 @@ article .pending-reply{color:var(--muted)}
 :root[data-theme="light"] #empty canvas{filter:brightness(.37) saturate(1.3)}
 @media(max-width:340px){header{margin-left:-10px;margin-right:-14px}.header-actions{gap:0}}
 #history-list::-webkit-scrollbar,#codex-threads::-webkit-scrollbar,#provider-model-list::-webkit-scrollbar{display:none}
-html.android-app,.android-app body{height:100%;min-height:0}
+html.android-app,.android-app body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
 .android-app body{display:block;background:var(--ink)}
 .android-app{--toolbar-height:44px}
-.android-app main{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none;padding:8px 14px 12px}
+.android-app main{position:fixed;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;border:0;border-radius:0;box-shadow:none;padding:8px 14px 12px}
+.android-app #chat-toolbar,.android-app #chat-status,.android-app #composer,.android-app #pending-files,.android-app #immersive-handle{flex:none}
+.android-app #messages,.android-app #prompt{overscroll-behavior:contain}
 .android-app header{position:relative;z-index:1;margin-left:-6px;margin-right:-6px;transform:none;background:transparent;pointer-events:none}
 .android-app header .icon{height:var(--toolbar-height);pointer-events:auto}
 .android-app #messages{margin-top:calc(-1 * var(--toolbar-height));padding-top:calc(var(--toolbar-height) + 8px)}
@@ -605,9 +663,10 @@ html.android-app,.android-app body{height:100%;min-height:0}
 </div>
 </section>
 <small id="chat-error" role="alert" hidden></small>
-<div id="chat-status"><button id="regular-attach" type="button" aria-label="Add attachment" title="Add attachment" hidden>↑</button><button id="codex-attach" type="button" aria-label="Attach to Codex" title="Attach to Codex" hidden>↑</button><small id="demo-status" aria-live="polite"></small><div id="codex-session" hidden><button id="codex-session-status" type="button" disabled></button><small id="codex-model-status"></small><div id="codex-quick-controls"><button id="codex-quota-shortcut" type="button" aria-label="Codex usage limits"><span id="antigravity-quota-badge" aria-hidden="true" hidden></span><span id="codex-quota-badges" aria-hidden="true"><span class="codex-quota-clock">◷</span> <span id="codex-quota-five">–</span> ▦ <span id="codex-quota-week">–</span></span></button><button id="codex-refresh" type="button" aria-label="Refresh threads" title="Refresh threads">
+<div id="codex-handoff-notice" role="status" hidden><span id="codex-handoff-message"></span><button id="codex-handoff-retry" type="button">Use on phone</button></div>
+<div id="chat-status"><button id="regular-attach" type="button" aria-label="Add attachment" title="Add attachment" hidden>↑</button><button id="codex-attach" type="button" aria-label="Attach to Codex" title="Attach to Codex" hidden>↑</button><small id="demo-status" aria-live="polite"></small><div id="codex-session" hidden><button id="codex-session-status" type="button" disabled></button><small id="codex-model-status"></small><div id="codex-quick-controls"><button id="codex-quota-shortcut" type="button" aria-label="Codex usage limits" hidden><span id="antigravity-quota-badge" aria-hidden="true" hidden></span><span id="codex-quota-badges" aria-hidden="true"><span id="codex-quota-five-badge" hidden><span class="codex-quota-clock">◷</span> <span id="codex-quota-five">–</span></span><span id="codex-quota-week-badge" hidden> ▦ <span id="codex-quota-week">–</span></span></span></button><button id="codex-refresh" type="button" aria-label="Refresh threads" title="Refresh threads" hidden>
     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></svg>
-  </button><button id="codex-approval-shortcut" type="button" aria-label="Approval mode: Ask each time" title="Approval mode: Ask each time">?</button></div><small id="codex-session-detail" role="status"></small></div><button id="stop-response" type="button" aria-label="Ready" title="Ready" data-state="idle" disabled></button></div>
+  </button><button id="codex-approval-shortcut" type="button" aria-label="Approval mode: Ask each time" title="Approval mode: Ask each time" hidden>?</button></div><small id="codex-session-detail" role="status"></small></div><button id="stop-response" type="button" aria-label="Ready" title="Ready" data-state="idle" disabled></button></div>
 <div id="pending-files" aria-label="Attached files" hidden></div>
 <form id="composer">
 <input id="file-picker" type="file" multiple hidden>
@@ -2583,6 +2642,16 @@ dismissOnBackdrop(historyDialog);
 dismissOnBackdrop(modelDialog);
 dismissOnBackdrop(settings);
 
+window.hackGptApplyLogoCenter = center => {
+  if (Number.isFinite(center) && center > 0) document.documentElement.style.setProperty('--regular-logo-center', center + 'px');
+};
+window.hackGptApplyLogoCenter(window.HackGptAndroid?.regularLogoCenter?.() || innerHeight / 2);
+window.addEventListener('resize', () => {
+  const nativeCenter = window.HackGptAndroid?.regularLogoCenter?.();
+  if (nativeCenter) window.hackGptApplyLogoCenter(nativeCenter);
+  else if (document.activeElement !== promptBox) window.hackGptApplyLogoCenter(innerHeight / 2);
+});
+
 if (window.HackGptAndroid?.setFullScreen) {
   const toggle = find('fullscreen-toggle');
   const root = document.documentElement;
@@ -4427,13 +4496,14 @@ if (window.HackGptAndroid?.openAppUpdate) {
   setInterval(checkForAppUpdate, refreshInterval);
 }
 </script>
-<dialog id="codex-dialog" aria-label="Codex connection settings">
+<dialog id="codex-dialog" class="connection-picker" aria-label="Codex connection settings">
   <form id="codex-connect" autocomplete="off">
     <div id="codex-connection-modes" role="group" aria-label="Connection mode" hidden>
-      <button type="button" data-mode="codex" aria-pressed="true">Codex</button>
-      <button type="button" data-mode="antigravity" aria-pressed="false">Antigravity</button>
-      <button id="codex-new-setting" type="button" aria-pressed="false">New setting</button>
+      <button type="button" data-mode="codex" aria-pressed="true" aria-label="Codex" title="Codex · hold to edit connection"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H5a4 4 0 0 1-1-7.9A6 6 0 0 1 15 7a4.5 4.5 0 1 1 3 11h-1M8 11l3 3-3 3m5 0h2"/></svg></button>
+      <button type="button" data-mode="antigravity" aria-pressed="false" aria-label="Antigravity" title="Antigravity · hold to edit connection"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 11 4h2l7 16M8 12h8M4 20q8-6 16 0"/></svg></button>
+      <button id="codex-new-setting" type="button" aria-pressed="false" aria-label="New connection" title="New connection"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
+    <div id="codex-connection-details" hidden>
     <select id="codex-new-mode" aria-label="Provider for new setting" hidden>
       <option value="codex">Codex</option>
       <option value="antigravity">Antigravity</option>
@@ -4443,27 +4513,23 @@ if (window.HackGptAndroid?.openAppUpdate) {
     <div class="name-field"><span class="name-icon" aria-hidden="true"></span><input id="codex-project" aria-label="Full project folder path on PC" placeholder="Full PC path, e.g. C:\Projects\MyApp" required autocapitalize="none" spellcheck="false"></div>
     <div id="codex-model-panel" hidden>
       <div id="codex-model-options">
-        <label>Model<select id="codex-model"></select></label>
+        <label><span id="codex-model-label">Model</span><span class="codex-model-scale"><input id="codex-model-slider" type="range" min="0" max="0" step="1" value="0" aria-label="Choose model from efficient to advanced" disabled><span id="codex-model-dots" aria-hidden="true"></span></span></label>
+        <select id="codex-model" hidden aria-hidden="true" tabindex="-1"></select>
         <label><span id="codex-effort-label">Reasoning</span><select id="codex-effort"></select></label>
       </div>
       <div id="codex-quota-row">
         <small id="codex-quota" role="status">Usage limits unavailable.</small>
       </div>
     </div>
-    <button id="codex-notifications" type="button" aria-pressed="false" hidden>Task notifications</button>
-    <div id="codex-approval-panel" hidden>
-      <span id="codex-approval-label">Approval mode</span>
-      <div id="codex-approval-mode" role="group" aria-labelledby="codex-approval-label">
-        <button type="button" data-approval="ask" aria-pressed="true">Ask each time</button>
-        <button type="button" data-approval="always" aria-pressed="false">Always approve</button>
-      </div>
-      <small id="codex-approval-detail">Choose how HackGpt handles approval requests for this project.</small>
-    </div>
     <div id="codex-connect-row">
-      <button id="codex-connect-button" class="primary" type="submit">Connect</button>
-      <small id="codex-status" role="status">Disconnected</small>
+      <span id="codex-status" role="status" aria-label="Disconnected" title="Disconnected" data-connected="false"></span>
+      <button id="codex-handoff-button" type="button" aria-label="Use on phone" title="Use on phone" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect class="icon-body" x="3" y="3" width="8" height="18" rx="2"/><path class="icon-mark" d="M6 18h2"/><path d="M15 7h6m-3-3 3 3-3 3m3 7h-6m3-3-3 3 3 3"/></svg></button>
+      <button id="codex-connect-button" type="submit" aria-label="Connect" title="Connect"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></svg></button>
+      <button id="codex-notifications" type="button" aria-label="Task notifications: off" title="Task notifications: off" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="icon-body" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></svg></button>
+      <button id="codex-approval-toggle" type="button" aria-label="Approval mode: Ask each time" title="Approval mode: Ask each time" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path class="icon-body" d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path class="icon-mark" d="M10 9a2 2 0 1 1 3 1.7c-1 .5-1 1-1 2M12 16h.01"/></svg></button>
     </div>
     <p id="codex-connection-error" role="alert"></p>
+    </div>
   </form>
 </dialog>
 <dialog id="codex-thread-dialog" aria-label="Project threads" tabindex="-1" autofocus>
@@ -4494,6 +4560,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
   if (!bridge) return;
   const dialog = find('codex-dialog');
   const connect = find('codex-connect');
+  const connectionDetails = find('codex-connection-details');
   const connectButton = find('codex-connect-button');
   const connectionStatus = find('codex-status');
   const connectionError = find('codex-connection-error');
@@ -4511,6 +4578,11 @@ if (window.HackGptAndroid?.openAppUpdate) {
   const exit = find('codex-exit');
   const log = document.createElement('div');
   log.id = 'codex-log';
+  const olderHistory = document.createElement('button');
+  olderHistory.id = 'codex-older-history';
+  olderHistory.type = 'button';
+  olderHistory.textContent = 'Load older messages';
+  olderHistory.hidden = true;
   const approvals = document.createElement('div');
   approvals.id = 'codex-approvals';
   const prompt = promptBox;
@@ -4522,22 +4594,120 @@ if (window.HackGptAndroid?.openAppUpdate) {
   const approvalCards = new Map();
   const settings = {sandbox: 'workspace-write', approvalPolicy: 'on-request', approvalsReviewer: 'user'};
   let sequence = 0, project = '', threadId = '', turnId = '', busy = false;
+  let cachedView = false, snapshotRevision = 0, snapshotRequest = null;
+  let threadListReady = false, quotaReady = false, approvalReady = false;
+  let threadWritable = false, observingActive = false, historyCursor = null, historyTurns = [];
+  let ownershipConflict = false, handoffBusy = false;
+  const releases = new Map();
+  const writableThreads = new Set();
+  const syncOperations = new Set();
+  const codexImageCache = new Map();
+  const codexImageRequests = new Map();
+  let renderedHistoryKey = '', renderedHistoryData = '';
+
+  function createThreadSnapshotCache(clock = Date.now) {
+    const entries = new Map();
+    const valid = value => value && Number.isFinite(value.savedAt)
+      && clock() >= value.savedAt && clock() - value.savedAt < 86400000
+      && Array.isArray(value.rows) && value.rows.length <= 60
+      && value.rows.every(row => (row.label === 'You' || row.label === 'Codex') && typeof row.value === 'string')
+      && JSON.stringify(value).length <= 100000;
+    return {
+      get(key) {
+        const value = entries.get(key);
+        if (!valid(value)) { entries.delete(key); return null; }
+        entries.delete(key);
+        entries.set(key, value);
+        return value;
+      },
+      put(key, value) {
+        if (!valid(value)) return false;
+        entries.delete(key);
+        entries.set(key, value);
+        while (entries.size > 4) entries.delete(entries.keys().next().value);
+        return true;
+      },
+      remove(key) { entries.delete(key); }
+    };
+  }
+  const threadSnapshots = createThreadSnapshotCache();
+
+  function saveThreadSnapshot() {
+    if (!threadId || cachedView || !connected) return;
+    const rows = [...log.children].map(row => messageText.get(row))
+      .filter(row => row && (row.label === 'You' || row.label === 'Codex'))
+      .slice(-60).map(({label, value}) => ({label, value}));
+    const snapshot = {savedAt: Date.now(), label: threadLabels.get(threadId) || threadId, rows};
+    while (snapshot.rows.length && JSON.stringify(snapshot).length > 100000) snapshot.rows.shift();
+    const key = sessionKey('snapshot', threadId);
+    if (!snapshot.rows.length || !threadSnapshots.put(key, snapshot)) return;
+    try { bridge.saveThreadSnapshot?.(key, JSON.stringify(snapshot)); } catch { /* Disposable cache. */ }
+  }
+
+  function showThreadSnapshot(snapshot, request) {
+    if (request !== snapshotRequest || request.attempt !== connectionAttempt
+      || !(queued?.id === request.id || (connecting && threadId === request.id))) return;
+    if (!threadSnapshots.put(request.key, snapshot)) return;
+    const previous = threadId;
+    cachedView = true;
+    threadId = request.id;
+    threadLabels.set(threadId, snapshot.label || threadId);
+    if (previous !== threadId || !log.children.length) {
+      const history = document.createDocumentFragment();
+      for (const row of snapshot.rows) append(row.label, row.value, history);
+      log.replaceChildren(history);
+      renderedHistoryKey = renderedHistoryData = '';
+      if (window.hackGptCodexMode) { swapAttachments(threadAttachments()); setDraft(readDraft()); }
+      if (log.isConnected) messages.scrollTop = messages.scrollHeight;
+    }
+    sessionDetail.textContent = '';
+    sync();
+  }
+
+  window.hackGptCodexSnapshot = (revision, data) => {
+    const request = snapshotRequest;
+    if (!request || revision !== request.revision) return;
+    try { showThreadSnapshot(JSON.parse(data), request); } catch { /* Ignore missing/corrupt cache. */ }
+  };
+
+  function previewThreadSnapshot(id) {
+    const request = snapshotRequest = {id, key: sessionKey('snapshot', id),
+      revision: ++snapshotRevision, attempt: connectionAttempt};
+    const snapshot = threadSnapshots.get(request.key);
+    if (snapshot) showThreadSnapshot(snapshot, request);
+    else try { bridge.loadThreadSnapshot?.(request.key, request.revision); } catch { /* Use server history. */ }
+  }
   let connected = false, regularDraft = '', regularScroll = 0;
   let connecting = false, connectionAttempt = 0, savedEndpoint = '';
 
   const sessionStatus = find('codex-session-status');
+  const chatStatus = find('chat-status');
+  const syncLabel = document.createElement('span');
+  syncLabel.id = 'codex-sync-label';
+  syncLabel.textContent = 'Syncing';
+  syncLabel.setAttribute('aria-hidden', 'true');
+  sessionStatus.append(syncLabel);
   const sessionDetail = find('codex-session-detail');
   const codexModel = find('codex-model');
+  const modelSlider = find('codex-model-slider');
+  const modelLabel = find('codex-model-label');
+  let sliderModels = [];
   const codexEffort = find('codex-effort');
   const quota = find('codex-quota');
+  const quotaMeters = document.createElement('div');
+  quotaMeters.id = 'codex-quota-meters';
+  quotaMeters.hidden = true;
+  quotaMeters.setAttribute('aria-label', 'Quota left and progress toward reset');
+  quota.after(quotaMeters);
   const quotaShortcut = find('codex-quota-shortcut');
   const approvalShortcut = find('codex-approval-shortcut');
-  quotaShortcut.onclick = () => dialog.showModal();
+  quotaShortcut.onclick = () => openConnectionSettings(true);
   approvalShortcut.onclick = () => {
-    dialog.showModal();
-    find('codex-approval-mode').querySelector('[aria-pressed="true"]')?.focus();
+    openConnectionSettings(true);
+    find('codex-approval-toggle').focus();
   };
   let catalog = [], threadModel = '', threadEffort = '', quotaRevision = 0;
+  let accountTokenUsage = null, threadTokenUsage = null;
   let preference = {};
   let antigravityTokens = null;
   let antigravityQuota = new Map();
@@ -4549,17 +4719,56 @@ if (window.HackGptAndroid?.openAppUpdate) {
     return (model.displayName || model.model) + (quotaEntry ? ' · ' + quotaEntry.remaining + '% left' : '');
   }
 
+  function modelSliderOrder(models) {
+    const families = new Map();
+    const ranked = models.map((model, index) => {
+      const id = model.model.toLowerCase();
+      const family = id.replace(/\d.*$/, '').replace(/[-_]+$/, '');
+      if (!families.has(family)) families.set(family, families.size);
+      const tier = /(?:^|[-_ ])(nano|mini|lite|flash|haiku|luna|small)(?:$|[-_ ])/.test(id) ? 0
+        : /(?:^|[-_ ])(max|pro|ultra|opus|astra|large)(?:$|[-_ ])/.test(id) ? 2 : 1;
+      const version = (id.match(/\d+(?:[._-]\d+)*/)?.[0] || '').split(/[._-]/).filter(Boolean).map(Number);
+      return {model, index, tier, family: families.get(family), version};
+    });
+    return ranked.sort((a, b) => {
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      if (a.family !== b.family) return a.family - b.family;
+      for (let i = 0; i < Math.max(a.version.length, b.version.length); i++) {
+        const difference = (a.version[i] ?? -1) - (b.version[i] ?? -1);
+        if (difference) return difference;
+      }
+      return a.index - b.index;
+    }).map(entry => entry.model);
+  }
+
   function updateModelChoices() {
     const antigravity = connectionMode === 'antigravity';
     const model = catalog.find(item => item.model === preference.model);
     const defaultChoice = label => new Option(label, '');
     const defaultModel = catalog.find(item => item.model === threadModel);
-    const visibleModels = antigravity ? catalog.filter(item => item === model
+    const visibleModels = modelSliderOrder(antigravity ? catalog.filter(item => item === model
       || !catalog.some(base => item.model !== base.model
-        && item.model.replace(/-(low|medium|high|xhigh|thinking)$/, '') === base.model)) : catalog;
+        && item.model.replace(/-(low|medium|high|xhigh|thinking)$/, '') === base.model)) : catalog);
+    sliderModels = visibleModels;
     codexModel.replaceChildren(defaultChoice((antigravity ? 'Antigravity default' : 'Server default') + (threadModel ? ' · ' + (defaultModel?.displayName || threadModel) : '')),
       ...visibleModels.map(item => new Option(antigravity ? antigravityModelLabel(item) : item.displayName || item.model, item.model)));
     codexModel.value = model?.model ?? '';
+    const selected = model || defaultModel || (threadModel ? {model: threadModel} : null)
+      || catalog.find(item => item.isDefault) || visibleModels[0];
+    const selectedId = selected?.model.replace(/-(low|medium|high|xhigh|thinking)$/, '');
+    const sliderIndex = Math.max(0, visibleModels.findIndex(item => item.model === selected?.model || item.model === selectedId));
+    const selectedLabel = selected?.displayName || selected?.model || threadModel || 'Model';
+    modelSlider.max = String(Math.max(0, visibleModels.length - 1));
+    modelSlider.value = String(sliderIndex);
+    find('codex-model-dots').replaceChildren(...visibleModels.map((item, index) => {
+      const dot = document.createElement('i');
+      dot.dataset.selected = String(index === sliderIndex);
+      return dot;
+    }));
+    modelSlider.disabled = !connected || visibleModels.length < 2;
+    modelSlider.setAttribute('aria-valuetext', selectedLabel);
+    modelSlider.title = 'Efficient / older ← → advanced / newer · ordered by model names and versions';
+    modelLabel.textContent = selectedLabel;
     const baseModel = (model?.model || threadModel).replace(/-(low|medium|high|xhigh|thinking)$/, '');
     const available = antigravity ? catalog.filter(item => baseModel && item.model.startsWith(baseModel + '-')
       && /^(low|medium|high|xhigh|thinking)$/.test(item.model.slice(baseModel.length + 1)))
@@ -4602,6 +4811,12 @@ if (window.HackGptAndroid?.openAppUpdate) {
   }
 
   codexModel.onchange = () => { codexEffort.value = ''; saveModelPreferences(); };
+  modelSlider.oninput = () => {
+    const selected = sliderModels[Number(modelSlider.value)];
+    if (!selected || selected.model === codexModel.value) return;
+    codexModel.value = selected.model;
+    codexModel.onchange();
+  };
   codexEffort.onchange = saveModelPreferences;
 
   async function loadModelCatalog(attempt) {
@@ -4621,14 +4836,106 @@ if (window.HackGptAndroid?.openAppUpdate) {
     updateModelChoices();
   }
 
+  function quotaWindowView(entry, duration, now = Date.now()) {
+    if (!Number.isFinite(entry?.usedPercent)) return null;
+    const left = Math.max(0, Math.min(100, 100 - entry.usedPercent));
+    const reset = Number.isFinite(entry.resetsAt) && entry.resetsAt > 0 ? entry.resetsAt * 1000 : null;
+    const remaining = reset == null ? null : Math.max(0, reset - now);
+    const progress = remaining == null ? null : Math.max(0, Math.min(100, (1 - remaining / (duration * 60000)) * 100));
+    let time = '—';
+    if (remaining === 0) time = 'Due';
+    else if (remaining != null) {
+      const minutes = Math.ceil(remaining / 60000);
+      const days = Math.floor(minutes / 1440), hours = Math.floor(minutes % 1440 / 60), mins = minutes % 60;
+      time = (days ? [days + 'd', hours + 'h'] : hours ? [hours + 'h', mins ? mins + 'm' : ''] : [mins + 'm']).filter(Boolean).join(' ');
+    }
+    return {left, progress, time};
+  }
+
+  const quotaRows = new Map();
+  for (const [duration, label, calendar] of [[300, '5-hour', false], [10080, 'Weekly', true]]) {
+    const row = document.createElement('div');
+    row.className = 'quota-window';
+    row.dataset.window = String(duration);
+    row.hidden = true;
+    row.setAttribute('aria-label', label + ' quota');
+    const halves = [];
+    for (const kind of ['quota', 'reset']) {
+      const half = document.createElement('div');
+      half.className = 'quota-half';
+      half.dataset.kind = kind;
+      const detail = document.createElement('span');
+      detail.className = 'quota-detail';
+      const value = document.createElement('span');
+      value.className = 'quota-value';
+      const meter = document.createElement('div');
+      meter.className = 'quota-meter';
+      meter.setAttribute('role', 'progressbar');
+      meter.setAttribute('aria-label', label + (kind === 'quota' ? ' quota left' : ' progress toward reset'));
+      meter.setAttribute('aria-valuemin', '0');
+      meter.setAttribute('aria-valuemax', '100');
+      const fill = document.createElement('div');
+      fill.className = 'quota-fill';
+      meter.append(fill);
+      half.append(...(kind === 'quota' ? [detail, meter, value] : [value, meter, detail]));
+      halves.push(half);
+    }
+    const symbol = document.createElement('span');
+    symbol.className = 'quota-symbol';
+    symbol.setAttribute('role', 'img');
+    symbol.setAttribute('aria-label', label);
+    symbol.title = label + ' limit';
+    symbol.innerHTML = calendar
+      ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18M7 15h2m3 0h2m3 0h1M7 18h2m3 0h2"/></svg>'
+      : '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
+    row.append(halves[0], symbol, halves[1]);
+    quotaMeters.append(row);
+    quotaRows.set(duration, row);
+  }
+
+  function renderQuotaMeters(snapshot = accountQuota, now = Date.now()) {
+    const windows = [snapshot?.primary, snapshot?.secondary];
+    let ready = false;
+    for (const [duration, row] of quotaRows) {
+      const view = connectionMode === 'codex'
+        ? quotaWindowView(windows.find(entry => entry?.windowDurationMins === duration), duration, now) : null;
+      row.hidden = !view;
+      if (!view) continue;
+      ready = true;
+      for (const kind of ['quota', 'reset']) {
+        const half = row.querySelector('[data-kind="' + kind + '"]');
+        const percentage = kind === 'quota' ? view.left : view.progress;
+        half.querySelector('.quota-value').textContent = percentage == null ? '—' : Math.round(percentage) + '%';
+        const detail = half.querySelector('.quota-detail');
+        detail.textContent = kind === 'quota' ? '— tok' : view.time;
+        detail.title = kind === 'quota' ? 'Token balance is not reported by Codex.' : view.time === 'Due' ? 'Reset due; awaiting updated quota.' : 'Time until reset';
+        const meter = half.querySelector('.quota-meter');
+        meter.classList.toggle('is-unknown', percentage == null);
+        if (percentage == null) meter.removeAttribute('aria-valuenow');
+        else meter.setAttribute('aria-valuenow', String(Math.round(percentage)));
+        meter.setAttribute('aria-valuetext', kind === 'quota' ? Math.round(view.left) + '% quota left; token balance not reported'
+          : view.progress == null ? 'Reset time unavailable' : Math.round(view.progress) + '% toward reset; ' + view.time);
+        half.querySelector('.quota-fill').style.width = (percentage ?? 0) + '%';
+      }
+    }
+    quotaMeters.hidden = !ready;
+    quota.hidden = ready;
+  }
+  setInterval(() => {
+    if (dialog.open && !document.hidden) renderQuotaMeters();
+  }, 30000);
+
   function showQuota(snapshot = accountQuota) {
     accountQuota = snapshot;
     const antigravity = connectionMode === 'antigravity';
-    quotaShortcut.hidden = false;
+    renderQuotaMeters(snapshot);
+    quotaReady = false;
     find('antigravity-quota-badge').hidden = !antigravity;
     find('codex-quota-badges').hidden = antigravity;
     if (antigravity) {
       const entry = antigravityQuota.get(antigravityModel());
+      quotaReady = Number.isFinite(entry?.remaining);
+      quotaShortcut.hidden = !connected || connecting || !quotaReady;
       const reset = entry?.resetsAt ? new Date(entry.resetsAt) : null;
       const model = catalog.find(item => item.model === antigravityModel());
       find('antigravity-quota-badge').textContent = entry ? '◷ ' + entry.remaining + '%' : '◷ –';
@@ -4648,10 +4955,12 @@ if (window.HackGptAndroid?.openAppUpdate) {
     const lines = [[300, '5-hour', 'codex-quota-five'], [10080, 'Weekly', 'codex-quota-week']].map(([duration, label, id]) => {
       const entry = windows.find(window => window?.windowDurationMins === duration);
       const badge = find(id);
+      find(id + '-badge').hidden = !Number.isFinite(entry?.usedPercent);
       if (!Number.isFinite(entry?.usedPercent)) {
         badge.textContent = '–';
         return label + ': unavailable';
       }
+      quotaReady = true;
       const left = Math.max(0, Math.min(100, 100 - entry.usedPercent));
       badge.textContent = Math.round(left) + '%';
       const reset = Number.isFinite(entry.resetsAt) && entry.resetsAt > 0
@@ -4659,8 +4968,14 @@ if (window.HackGptAndroid?.openAppUpdate) {
       return label + ': ' + left.toLocaleString(undefined, {maximumFractionDigits: 1}) + '% left'
         + (reset ? ' · resets ' + reset : '');
     });
-    quota.textContent = (antigravity && antigravityTokens != null ? 'Thread usage \xb7 ' + antigravityTokens.toLocaleString() + ' tokens\n' : '') + lines.join('\n');
+    const usageLines = [];
+    const lifetime = accountTokenUsage?.summary?.lifetimeTokens;
+    if (Number.isFinite(lifetime)) usageLines.push('Account spent · ' + lifetime.toLocaleString() + ' tokens');
+    const total = threadTokenUsage?.groups?.reduce((sum, group) => sum + (Number.isFinite(group.totalTokens) ? group.totalTokens : 0), 0);
+    if (total > 0) usageLines.push('This thread · ' + total.toLocaleString() + ' tokens');
+    quota.textContent = (antigravity && antigravityTokens != null ? 'Thread usage · ' + antigravityTokens.toLocaleString() + ' tokens\n' : '') + usageLines.concat(lines).join('\n');
     quotaShortcut.title = lines.join(' · ');
+    quotaShortcut.hidden = !connected || connecting || !quotaReady;
     quotaShortcut.setAttribute('aria-label', (antigravity ? 'Antigravity' : 'Codex') + ' usage limits · ' + quotaShortcut.title);
   }
 
@@ -4678,6 +4993,12 @@ if (window.HackGptAndroid?.openAppUpdate) {
     try {
       const response = await rpc('account/rateLimits/read', {});
       if (revision === quotaRevision) showQuota(response?.rateLimitsByLimitId?.codex ?? response?.rateLimits);
+      rpc('account/usage/read', threadId ? {threadId} : null).then(usage => {
+        if (revision !== quotaRevision) return;
+        accountTokenUsage = usage;
+        threadTokenUsage = usage?.threadUsage ?? null;
+        showQuota(accountQuota);
+      }).catch(() => {});
     } catch {
       if (revision === quotaRevision) showQuota(null);
     }
@@ -4701,6 +5022,12 @@ if (window.HackGptAndroid?.openAppUpdate) {
   const notificationKey = 'neural-link.codex-task-notifications';
   let notificationsEnabled = stored(notificationKey) === 'true';
   let notificationState = '';
+  function showNotificationMode() {
+    const label = 'Task notifications: ' + (notificationsEnabled ? 'on' : 'off');
+    notificationButton.setAttribute('aria-pressed', String(notificationsEnabled));
+    notificationButton.setAttribute('aria-label', label);
+    notificationButton.title = label;
+  }
   function notifyTask(state) {
     if (!notificationsEnabled && state !== 'clear') return;
     if (notificationState === state) return;
@@ -4709,19 +5036,19 @@ if (window.HackGptAndroid?.openAppUpdate) {
   }
   if (bridge.showTaskNotification) {
     notificationButton.hidden = false;
-    notificationButton.setAttribute('aria-pressed', String(notificationsEnabled));
+    showNotificationMode();
     notificationButton.onclick = () => {
       notificationsEnabled = !notificationsEnabled;
       remember(notificationKey, String(notificationsEnabled));
-      notificationButton.setAttribute('aria-pressed', String(notificationsEnabled));
+      showNotificationMode();
       if (notificationsEnabled) {
-        bridge.requestTaskNotifications();
+        bridge.requestTaskNotifications?.();
         if (connected && turnId) notifyTask('working');
       } else notifyTask('clear');
     };
   }
 
-  const approvalButtons = [...find('codex-approval-mode').querySelectorAll('button')];
+  const approvalToggle = find('codex-approval-toggle');
   const codexAttach = find('codex-attach');
   const codexFiles = new Map();
   const pendingCodexFiles = new Map();
@@ -4729,19 +5056,19 @@ if (window.HackGptAndroid?.openAppUpdate) {
 
   function showApprovalMode() {
     approvalMode = stored(sessionKey('approval')) === 'always' ? 'always' : 'ask';
+    approvalReady = true;
     const label = 'Approval mode: ' + (approvalMode === 'always' ? 'Always approve' : 'Ask each time');
     approvalShortcut.textContent = approvalMode === 'always' ? '✓' : '?';
     approvalShortcut.title = label;
     approvalShortcut.setAttribute('aria-label', label);
-    for (const button of approvalButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.approval === approvalMode));
-    }
-    find('codex-approval-detail').textContent = approvalMode === 'always'
-      ? 'Approves supported requests from the active thread on this PC. Extra permissions are granted for the current turn.'
-      : 'Each approval request needs your decision.';
+    approvalToggle.setAttribute('aria-pressed', String(approvalMode === 'always'));
+    approvalToggle.setAttribute('aria-label', label);
+    approvalToggle.title = label;
+    approvalToggle.querySelector('.icon-mark').setAttribute('d', approvalMode === 'always'
+      ? 'm8 12 3 3 5-6' : 'M10 9a2 2 0 1 1 3 1.7c-1 .5-1 1-1 2M12 16h.01');
   }
-  for (const button of approvalButtons) button.onclick = () => {
-    remember(sessionKey('approval'), button.dataset.approval);
+  approvalToggle.onclick = () => {
+    remember(sessionKey('approval'), approvalMode === 'always' ? 'ask' : 'always');
     showApprovalMode();
     if (approvalMode === 'always') {
       for (const card of approvalCards.values()) approvePending.get(card)?.();
@@ -4804,10 +5131,15 @@ if (window.HackGptAndroid?.openAppUpdate) {
   }
 
   function updateConnectionStatus() {
-    connectionStatus.textContent = connecting ? 'Connecting…' : connected ? 'Connected' : 'Disconnected';
+    const label = connecting ? 'Connecting' : connected ? 'Connected' : 'Disconnected';
+    connectionStatus.setAttribute('aria-label', label);
+    connectionStatus.title = label;
     connectionStatus.dataset.connected = String(connected);
+    connectionStatus.dataset.connecting = String(connecting);
     connectButton.disabled = connecting || (connected && busy);
-    connectButton.textContent = !newMode.hidden ? 'Save and connect' : connected ? 'Reconnect' : 'Connect';
+    const action = !newMode.hidden ? 'Save and connect' : connected ? 'Reconnect' : 'Connect';
+    connectButton.setAttribute('aria-label', action);
+    connectButton.title = action;
     for (const button of modeButtons) button.disabled = connecting || busy;
     newSetting.disabled = connecting || busy;
   }
@@ -4854,7 +5186,13 @@ if (window.HackGptAndroid?.openAppUpdate) {
     remember(codexIconKey, String(show));
     showCodexIcon(show);
   };
-  settingsButton.onclick = () => dialog.showModal();
+  function openConnectionSettings(details = false) {
+    connectionDetails.hidden = !(details || !supportsProfiles);
+    dialog.classList.toggle('connection-picker', connectionDetails.hidden);
+    if (details) renderQuotaMeters();
+    if (!dialog.open) dialog.showModal();
+  }
+  settingsButton.onclick = () => openConnectionSettings();
 
   function setDraft(value) {
     prompt.value = value;
@@ -4873,7 +5211,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
     regularAttachments = attachments;
     swapAttachments(threadAttachments());
     regularMessages.append(...messages.childNodes);
-    messages.append(log, approvals);
+    messages.append(olderHistory, log, approvals);
     window.hackGptCodexMode = {send, stop, exportChat, sync};
     updateAttachmentControl(currentModel());
     messages.closest('main').classList.add('codex-mode');
@@ -4889,7 +5227,9 @@ if (window.HackGptAndroid?.openAppUpdate) {
   function leaveMode() {
     if (!window.hackGptCodexMode) return;
     saveDraft();
+    if (!busy) releasePhoneThread(threadId).catch(onError);
     log.remove();
+    olderHistory.remove();
     approvals.remove();
     messages.append(regularMessages);
     messages.scrollTop = regularScroll;
@@ -4907,28 +5247,52 @@ if (window.HackGptAndroid?.openAppUpdate) {
 
   function sync() {
     const inCodex = Boolean(window.hackGptCodexMode);
+    const syncing = inCodex && (connecting || handoffBusy || syncOperations.size > 0);
+    chatStatus.classList.toggle('is-codex-syncing', syncing);
+    chatStatus.setAttribute('aria-busy', String(syncing));
+    find('codex-quick-controls').inert = syncing;
     const codexSend = find('codex-send');
     codexSend.hidden = !inCodex || enterToSend.getAttribute('aria-pressed') === 'true';
     codexAttach.hidden = !inCodex;
-    codexAttach.disabled = !connected || connecting || busy || !threadId;
-    codexSend.disabled = !connected || connecting || busy || !threadId;
-    find('codex-approval-panel').hidden = !connected;
+    codexAttach.disabled = !connected || connecting || syncing || handoffBusy || busy || cachedView || observingActive || !threadId;
+    codexSend.disabled = !connected || connecting || syncing || handoffBusy || busy || cachedView || observingActive || !threadId;
+    const handoffButton = find('codex-handoff-button');
+    handoffButton.hidden = connectionMode !== 'codex' || !connected || !threadId;
+    handoffButton.disabled = syncing || handoffBusy || busy;
+    const handoffLabel = threadWritable ? 'Use on PC · release this chat' : 'Use on phone';
+    handoffButton.title = handoffLabel;
+    handoffButton.setAttribute('aria-label', handoffLabel);
+    handoffButton.setAttribute('aria-pressed', String(threadWritable));
+    const notice = find('codex-handoff-notice');
+    notice.hidden = !inCodex || syncing || !connected || !threadId || !(ownershipConflict || observingActive);
+    find('codex-handoff-message').textContent = ownershipConflict
+      ? 'This chat is open on PC. Close the chat there, then use it on your phone. Your draft is kept.'
+      : 'A task is still running. Follow it on this phone to view progress or stop it.';
+    find('codex-handoff-retry').textContent = observingActive ? 'Follow task' : 'Use on phone';
+    find('codex-handoff-retry').disabled = syncing || handoffBusy || busy;
+    olderHistory.disabled = busy || !connected;
+    approvalToggle.hidden = !connected;
     find('codex-model-panel').hidden = !connected;
-    quotaShortcut.disabled = approvalShortcut.disabled = !connected;
+    quotaShortcut.disabled = approvalShortcut.disabled = !connected || syncing;
+    quotaShortcut.hidden = !connected || connecting || !quotaReady;
+    approvalShortcut.hidden = !connected || connecting || !approvalReady;
+    find('codex-refresh').hidden = !connected || connecting || !threadListReady;
     find('codex-new').disabled = pick.disabled = busy || !connected;
-    find('codex-refresh').disabled = !connected;
+    find('codex-refresh').disabled = !connected || syncing;
     const needsApproval = connected && approvalCards.size > 0;
     if (connected && turnId) notifyTask(needsApproval ? 'approval' : 'working');
-    const statusLabel = connecting ? (reconnecting ? 'Reconnecting…' : 'Connecting…')
+    const statusLabel = syncing ? 'Syncing' : connecting ? (reconnecting ? 'Reconnecting…' : 'Connecting…')
       : !connected ? 'Disconnected · Retry' : needsApproval ? 'Approval needed'
-        : busy ? 'Working' : outcome || (threadId ? 'Ready' : 'Choose a thread');
-    const spinnerOnly = connected && !connecting && busy && !needsApproval;
-    sessionStatus.dataset.state = spinnerOnly ? 'working'
+        : busy ? 'Working' : ownershipConflict ? 'Open on PC · draft kept' : observingActive ? 'Task running · Follow task'
+          : cachedView ? 'Cached · Refresh to sync' : outcome || (threadId ? 'Ready' : 'Choose a thread');
+    const spinnerOnly = !syncing && connected && !connecting && busy && !needsApproval;
+    sessionStatus.dataset.state = syncing || spinnerOnly || observingActive ? 'working'
+      : ownershipConflict ? 'idle'
       : outcome === 'Failed' && connected && !busy && !connecting ? 'failed'
         : statusLabel === 'Ready' || statusLabel === 'Finished' ? 'idle' : 'attention';
     sessionStatus.setAttribute('aria-label', statusLabel);
     sessionStatus.dataset.working = String(spinnerOnly);
-    sessionStatus.disabled = connecting;
+    sessionStatus.disabled = connecting || syncing;
     sessionStatus.title = spinnerOnly ? 'Tap twice to stop Codex'
       : needsApproval ? 'Review approval request' : connected ? statusLabel + ' · Codex settings' : statusLabel;
     if (!spinnerOnly || stopTap?.turn !== turnId) stopTap = null;
@@ -4941,7 +5305,10 @@ if (window.HackGptAndroid?.openAppUpdate) {
       const id = ++sequence;
       const timer = setTimeout(() => {
         pending.delete(id);
-        reject(new Error('PC did not respond to ' + method + '.'));
+        let detail = '';
+        try { detail = bridge.transportStatus?.() || ''; } catch { /* Older bridges have no diagnostics. */ }
+        reject(new Error('PC did not respond to ' + method + ' (request ' + id + ').'
+          + (detail ? ' ' + detail + '.' : '')));
       }, 30000);
       pending.set(id, {resolve, reject, timer});
       if (!bridge.send(JSON.stringify({id, method, params}))) {
@@ -4960,6 +5327,13 @@ if (window.HackGptAndroid?.openAppUpdate) {
   }
 
   function disconnected(message) {
+    snapshotRequest = null;
+    threadListReady = quotaReady = approvalReady = false;
+    threadWritable = observingActive = ownershipConflict = handoffBusy = false;
+    writableThreads.clear();
+    releases.clear();
+    syncOperations.clear();
+    olderHistory.hidden = true;
     if (turnId || busy) notifyTask(message ? 'unknown' : 'clear');
     connectionAttempt++;
     connecting = connected = busy = false;
@@ -5023,6 +5397,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
     tokenInput.value = '';
     updateSavedTokenHint();
     sync();
+    if (threadId) previewThreadSnapshot(threadId);
   }
 
   let stopTap = null;
@@ -5041,15 +5416,25 @@ if (window.HackGptAndroid?.openAppUpdate) {
     }
     if (!connected) connectToPc(endpoint, project, '', true);
     else if (approvalCards.size) approvalCards.values().next().value?.scrollIntoView({block: 'center'});
-    else dialog.showModal();
+    else openConnectionSettings();
   };
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
       scheduleReconnect();
       refreshWorkspace().catch(onError);
     }
-    else saveDraft();
+    else {
+      saveDraft();
+      if (!busy) releasePhoneThread(threadId).catch(onError);
+    }
   });
+  window.addEventListener('pagehide', () => {
+    if (!busy) releasePhoneThread(threadId).catch(onError);
+  });
+  window.hackGptCodexPause = () => {
+    saveDraft();
+    if (!busy) releasePhoneThread(threadId).catch(onError);
+  };
   window.addEventListener('online', scheduleReconnect);
 
   const codexReplyTimers = new WeakMap();
@@ -5112,7 +5497,121 @@ if (window.HackGptAndroid?.openAppUpdate) {
     row.replaceChildren(details);
   }
 
-  function showCodexActivity(item, target) {
+  function codexImageData(value) {
+    if (typeof value !== 'string' || !value || value.length > 8000000) return null;
+    const data = value.replace(/^data:image\/(?:png|jpeg|gif|webp);base64,/, '');
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(data) || data.length % 4 !== 0) return null;
+    let header;
+    try { header = atob(data.slice(0, 32)); } catch { return null; }
+    const mime = header.startsWith('\x89PNG\r\n\x1a\n') ? 'image/png'
+      : header.startsWith('\xff\xd8\xff') ? 'image/jpeg'
+        : /^GIF8[79]a/.test(header) ? 'image/gif'
+          : header.startsWith('RIFF') && header.slice(8, 12) === 'WEBP' ? 'image/webp' : null;
+    return mime ? 'data:' + mime + ';base64,' + data : null;
+  }
+
+  function codexImageDescriptors(item) {
+    const images = [];
+    const add = (value, path) => {
+      const source = codexImageData(value);
+      const localPath = typeof path === 'string' && /\.(png|jpe?g|gif|webp)$/i.test(path)
+        && /^(?:[A-Za-z]:[\\/]|\\\\[^\\]+\\[^\\]+|\/)/.test(path) ? path : '';
+      if (source || localPath) images.push({source, path: localPath});
+    };
+    if (item.type === 'imageGeneration' && !item.failure && item.status === 'completed') add(item.result, item.savedPath);
+    if (item.type === 'imageView') add(null, item.path);
+    if (item.type === 'mcpToolCall') {
+      for (const block of item.result?.content ?? []) {
+        if (block.type === 'image') add(block.data, null);
+        if (block.type === 'resource' && /^image\/(png|jpeg|gif|webp)$/.test(block.resource?.mimeType)) add(block.resource.blob, null);
+      }
+    }
+    return images.slice(0, 4);
+  }
+
+  function rememberCodexImage(key, source) {
+    codexImageCache.delete(key);
+    codexImageCache.set(key, source);
+    let chars = [...codexImageCache.values()].reduce((sum, value) => sum + value.length, 0);
+    while (codexImageCache.size > 4 || chars > 12000000) {
+      const oldest = codexImageCache.keys().next().value;
+      chars -= codexImageCache.get(oldest).length;
+      codexImageCache.delete(oldest);
+    }
+  }
+
+  async function loadCodexImage(key, descriptor) {
+    if (descriptor.source) return descriptor.source;
+    if (codexImageCache.has(key)) {
+      const source = codexImageCache.get(key);
+      rememberCodexImage(key, source);
+      return source;
+    }
+    if (codexImageRequests.has(key)) return codexImageRequests.get(key);
+    const attempt = connectionAttempt;
+    const operation = (async () => {
+      const response = await rpc('fs/readFile', {path: descriptor.path});
+      if (attempt !== connectionAttempt) throw new Error('Connection changed.');
+      const source = codexImageData(response.dataBase64);
+      if (!source) throw new Error('Image is unsupported or exceeds the 6 MB preview limit.');
+      rememberCodexImage(key, source);
+      return source;
+    })();
+    codexImageRequests.set(key, operation);
+    try { return await operation; }
+    finally { if (codexImageRequests.get(key) === operation) codexImageRequests.delete(key); }
+  }
+
+  function appendCodexImages(item, target = log) {
+    for (const [index, descriptor] of codexImageDescriptors(item).entries()) {
+      const key = sessionKey('image', threadId) + JSON.stringify([item.id, index, descriptor.path || 'inline']);
+      if ([...target.querySelectorAll('.codex-image-card')].some(row => row.dataset.imageKey === key)) continue;
+      const provider = connectionMode === 'antigravity' ? 'Antigravity' : 'Codex';
+      const row = append('Codex', 'Loading image…', target);
+      messageText.get(row).value = descriptor.path ? 'Generated image · ' + descriptor.path : 'Generated image';
+      row.classList.add('codex-image-card');
+      row.dataset.imageKey = key;
+      const placeholder = row.lastElementChild;
+      const attempt = connectionAttempt;
+      const unavailable = () => {
+        if (attempt !== connectionAttempt) return;
+        row.querySelectorAll('.reply-image,.image-footer,.image-retry').forEach(element => element.remove());
+        placeholder.textContent = 'Image preview unavailable. Check the PC connection and image file.';
+        if (!row.contains(placeholder)) row.append(placeholder);
+        messageText.get(row).value = 'Image preview unavailable' + (descriptor.path ? ' · ' + descriptor.path : '');
+        const retry = historyButton('Retry preview', show);
+        retry.classList.add('image-retry');
+        row.append(retry);
+      };
+      const show = async () => {
+        row.querySelector('.image-retry')?.remove();
+        placeholder.textContent = 'Loading image…';
+        try {
+          const source = await loadCodexImage(key, descriptor);
+          if (attempt !== connectionAttempt) return;
+          const pinned = row.isConnected && nearCodexBottom();
+          placeholder.remove();
+          messageText.get(row).value = descriptor.path ? 'Generated image · ' + descriptor.path : 'Generated image';
+          appendReplyImage(row, source, {model: provider});
+          row.querySelector('.reply-image').addEventListener('error', () => {
+            codexImageCache.delete(key);
+            unavailable();
+          }, {once: true});
+          if (pinned) messages.scrollTop = messages.scrollHeight;
+        } catch { unavailable(); }
+      };
+      show();
+    }
+  }
+
+  function showCodexActivity(item, target = log) {
+    appendCodexImages(item, target);
+    if (item.type === 'imageGeneration' && item.failure) {
+      appendActivity('Image generation failed', String(item.failure.message || item.failure.type || 'The image could not be generated.'), target);
+    } else if (item.type === 'imageGeneration' && item.status === 'completed'
+      && !codexImageDescriptors(item).length) {
+      appendActivity('Generated image', 'This image has no inline preview or readable PC image path.', target);
+    }
     if (item.type === 'fileChange') {
       const changes = item.changes ?? [];
       appendActivity('File changes · ' + changes.length, changes.map(change =>
@@ -5174,6 +5673,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
     } while (cursor);
     threadLabels.clear();
     for (const [id, label] of listed) threadLabels.set(id, label);
+    threadListReady = true;
     if (threadId && !threadLabels.has(threadId)) threadLabels.set(threadId, currentLabel || threadId);
     updateThreadName();
     if (threadDialog.open) renderThreadPicker();
@@ -5261,7 +5761,11 @@ if (window.HackGptAndroid?.openAppUpdate) {
       for (const kind of ['draft', 'pending', 'model']) remember(sessionKey(kind, id), '');
       codexFiles.delete(sessionKey('attachments', id));
       pendingCodexFiles.delete(sessionKey('pending', id));
+      const snapshotKey = sessionKey('snapshot', id);
+      threadSnapshots.remove(snapshotKey);
+      bridge.saveThreadSnapshot?.(snapshotKey, '');
       if (threadId === id) {
+        cachedView = false;
         threadId = '';
         threadModel = threadEffort = outcome = '';
         remember(sessionKey('thread'), '');
@@ -5351,52 +5855,128 @@ if (window.HackGptAndroid?.openAppUpdate) {
     if (!connected || connecting || document.hidden || busy) return;
     const attempt = connectionAttempt;
     const selected = threadId;
-    await refresh();
-    if (attempt !== connectionAttempt || !connected || busy || selected !== threadId) return;
-    if (selected) await openThread(selected);
+    const operation = {};
+    syncOperations.add(operation);
+    sync();
+    try {
+      await refresh();
+      if (attempt !== connectionAttempt || !connected || busy || selected !== threadId) return;
+      if (selected) await openThread(selected);
+    } finally {
+      syncOperations.delete(operation);
+      sync();
+    }
   }
+
+  function renderHistoryTurn(turn, target) {
+    for (const item of turn.items ?? []) {
+      if (item.type === 'userMessage') {
+        append('You', item.content.filter(part => part.type === 'text').map(part => part.text).join('\n'), target);
+      } else if (item.type === 'agentMessage') {
+        const row = append('Codex', item.text, target);
+        if (turn.status === 'inProgress' && threadWritable) replies.set(item.id, row);
+      } else if (turn.status !== 'inProgress' || codexImageDescriptors(item).length) showCodexActivity(item, target);
+    }
+  }
+
+  olderHistory.onclick = async () => {
+    if (!connected || busy || !historyCursor || !threadId) return;
+    const attempt = connectionAttempt;
+    const id = threadId;
+    const operation = {};
+    syncOperations.add(operation);
+    busy = true;
+    sync();
+    try {
+      const page = await rpc('thread/turns/list', {threadId: id, cursor: historyCursor,
+        limit: 10, sortDirection: 'desc', itemsView: 'full'});
+      if (attempt !== connectionAttempt || id !== threadId) return;
+      const known = new Set(historyTurns.map(turn => turn.id));
+      const older = (page.data ?? []).slice().reverse().filter(turn => !known.has(turn.id));
+      const fragment = document.createDocumentFragment();
+      for (const turn of older) renderHistoryTurn(turn, fragment);
+      const height = messages.scrollHeight;
+      const scroll = messages.scrollTop;
+      log.prepend(fragment);
+      historyTurns = [...older, ...historyTurns];
+      historyCursor = page.nextCursor === historyCursor ? null : page.nextCursor;
+      olderHistory.hidden = !historyCursor;
+      messages.scrollTop = scroll + messages.scrollHeight - height;
+      renderedHistoryKey = renderedHistoryData = '';
+    } catch (error) { if (attempt === connectionAttempt) onError(error); }
+    finally {
+      syncOperations.delete(operation);
+      if (attempt === connectionAttempt) { busy = Boolean(turnId); sync(); }
+    }
+  };
 
   async function openThread(id) {
     if (busy) return;
     const attempt = connectionAttempt;
     const previousThread = threadId;
+    const operation = {};
+    syncOperations.add(operation);
     saveDraft();
     queued = {id, events: []};
     busy = true;
+    olderHistory.hidden = true;
     sync();
+    if (id) previewThreadSnapshot(id);
     try {
+      if (previousThread && previousThread !== id) await releasePhoneThread(previousThread);
+      if (attempt !== connectionAttempt) return;
       const result = id
-        ? await rpc('thread/resume', {...settings, cwd: project, threadId: id})
+        ? await rpc('thread/read', {threadId: id, includeTurns: false})
         : await rpc('thread/start', {...settings, cwd: project});
       if (attempt !== connectionAttempt) return;
+      let cursor = null;
+      if (id) {
+        const page = await rpc('thread/turns/list', {threadId: id, limit: 10,
+          sortDirection: 'desc', itemsView: 'full'});
+        if (attempt !== connectionAttempt) return;
+        result.thread.turns = (page.data ?? []).slice().reverse();
+        cursor = page.nextCursor;
+      }
+      snapshotRequest = null;
+      cachedView = false;
+      threadWritable = !id || writableThreads.has(sessionKey('writer', result.thread.id));
+      if (threadWritable) writableThreads.add(sessionKey('writer', result.thread.id));
+      const active = result.thread.status?.type === 'active'
+        || (!result.thread.status && result.thread.turns?.at(-1)?.status === 'inProgress');
+      observingActive = Boolean(id && !threadWritable && active);
+      ownershipConflict = false;
+      historyCursor = cursor;
+      historyTurns = result.thread.turns ?? [];
+      olderHistory.hidden = !historyCursor;
       threadId = result.thread.id;
-      threadModel = result.model || '';
+      threadModel = result.model || result.thread.model || '';
       antigravityTokens = null;
       if (connectionMode === 'antigravity') showQuota();
-      threadEffort = result.reasoningEffort || '';
+      threadEffort = result.reasoningEffort || result.thread.reasoningEffort || '';
       loadModelPreferences();
       remember(sessionKey('thread'), threadId);
       if (previousThread !== threadId && window.hackGptCodexMode) { swapAttachments(threadAttachments()); setDraft(readDraft()); }
       turnId = '';
       outcome = '';
+      const historyKey = sessionKey('snapshot', threadId);
+      const historyData = JSON.stringify(result.thread.turns ?? []);
+      const unchanged = historyKey === renderedHistoryKey && historyData === renderedHistoryData
+        && log.children.length > 0 && !(result.thread.turns ?? []).some(turn => turn.status === 'inProgress');
       const history = document.createDocumentFragment();
       replies.clear();
       fileChanges.clear();
       approvals.replaceChildren();
       approvalCards.clear();
-      for (const turn of result.thread.turns ?? []) {
-        for (const item of turn.items) {
-          if (item.type === 'userMessage') {
-            append('You', item.content.filter(part => part.type === 'text').map(part => part.text).join('\n'), history);
-          } else if (item.type === 'agentMessage') {
-            const row = append('Codex', item.text, history);
-            if (turn.status === 'inProgress') replies.set(item.id, row);
-          } else if (turn.status !== 'inProgress') showCodexActivity(item, history);
-        }
-        if (turn.status === 'inProgress') turnId = turn.id;
+      for (const turn of unchanged ? [] : result.thread.turns ?? []) {
+        renderHistoryTurn(turn, history);
+        if (turn.status === 'inProgress' && threadWritable && active) turnId = turn.id;
       }
-      log.replaceChildren(history);
-      if (log.isConnected) messages.scrollTop = messages.scrollHeight;
+      if (!unchanged) {
+        log.replaceChildren(history);
+        if (log.isConnected) messages.scrollTop = messages.scrollHeight;
+      }
+      renderedHistoryKey = historyKey;
+      renderedHistoryData = historyData;
       sessionDetail.textContent = '';
       const label = result.thread.name || threadLabels.get(threadId) || result.thread.preview || 'New thread';
       threadLabels.set(threadId, label);
@@ -5409,8 +5989,17 @@ if (window.HackGptAndroid?.openAppUpdate) {
       queued = null;
       for (const event of events) window.hackGptCodexEvent('message', event);
       reconcileSend(result.thread);
+      saveThreadSnapshot();
+      if (!id) await releasePhoneThread(threadId);
+    } catch (error) {
+      if (attempt === connectionAttempt && cachedView) {
+        sessionDetail.textContent = 'Cached recent history · sync failed. Refresh to retry.';
+      }
+      throw error;
     } finally {
+      syncOperations.delete(operation);
       if (attempt === connectionAttempt) {
+        snapshotRequest = null;
         queued = null;
         busy = Boolean(turnId);
         sync();
@@ -5469,6 +6058,82 @@ if (window.HackGptAndroid?.openAppUpdate) {
   }
 
   function onError(error) { status.textContent = error.message; }
+
+  function writerConflict(error) {
+    return /active writer|open in another app|already.*(?:writer|in use)|thread.*(?:locked|owned by)/i.test(error.message);
+  }
+
+  function releasePhoneThread(id) {
+    const key = sessionKey('writer', id);
+    if (!id || connectionMode !== 'codex' || !connected || !writableThreads.has(key)) return Promise.resolve();
+    if (releases.has(key)) return releases.get(key);
+    const attempt = connectionAttempt;
+    const operation = {};
+    syncOperations.add(operation);
+    const job = (async () => {
+      try {
+        const result = await rpc('thread/unsubscribe', {threadId: id});
+        if (!['unsubscribed', 'notSubscribed', 'notLoaded'].includes(result.status)) throw new Error('PC did not confirm release.');
+        if (attempt !== connectionAttempt) return;
+        writableThreads.delete(key);
+        if (threadId === id) threadWritable = false;
+      } catch (error) {
+        if (attempt === connectionAttempt) sessionDetail.textContent = 'Could not release this chat to PC: ' + error.message + ' Retry the device button.';
+        throw error;
+      } finally {
+        if (releases.get(key) === job) releases.delete(key);
+        syncOperations.delete(operation);
+        if (attempt === connectionAttempt) sync();
+      }
+    })();
+    releases.set(key, job);
+    sync();
+    return job;
+  }
+
+  async function useOnPhone() {
+    if (!connected || connecting || busy || handoffBusy || syncOperations.size || cachedView || !threadId) return false;
+    const attempt = connectionAttempt;
+    const selected = threadId;
+    handoffBusy = true;
+    sync();
+    try {
+      await rpc('thread/resume', {...settings, cwd: project, threadId: selected, excludeTurns: true});
+      if (attempt !== connectionAttempt || selected !== threadId) return false;
+      writableThreads.add(sessionKey('writer', selected));
+      threadWritable = true;
+      ownershipConflict = observingActive = false;
+      await openThread(selected);
+      return !busy && !observingActive;
+    } catch (error) {
+      if (attempt !== connectionAttempt) return false;
+      ownershipConflict = writerConflict(error);
+      sessionDetail.textContent = ownershipConflict
+        ? 'Close this chat on PC, then tap Use on phone. Your message was not sent.'
+        : 'Could not prepare this conversation: ' + error.message + ' Your message was not sent.';
+      if (!busy) releasePhoneThread(selected).catch(onError);
+      return false;
+    } finally {
+      if (attempt === connectionAttempt) { handoffBusy = false; sync(); }
+    }
+  }
+  find('codex-handoff-retry').onclick = useOnPhone;
+  find('codex-handoff-button').onclick = () => {
+    if (threadWritable) releasePhoneThread(threadId).catch(onError);
+    else useOnPhone();
+  };
+
+  let observingPoll = false;
+  setInterval(async () => {
+    if (observingPoll || !observingActive || document.hidden || !connected || connecting || busy || handoffBusy || syncOperations.size) return;
+    const attempt = connectionAttempt, selected = threadId;
+    observingPoll = true;
+    try {
+      const result = await rpc('thread/read', {threadId: selected, includeTurns: false});
+      if (attempt === connectionAttempt && selected === threadId && result.thread.status?.type !== 'active') await openThread(selected);
+    } catch (error) { if (attempt === connectionAttempt) onError(error); }
+    finally { observingPoll = false; }
+  }, 5000);
 
   window.hackGptCodexEvent = async (kind, data) => {
     if (kind === 'closed') {
@@ -5536,7 +6201,11 @@ if (window.HackGptAndroid?.openAppUpdate) {
         if (!request) return;
         pending.delete(message.id);
         clearTimeout(request.timer);
-        if (message.error) request.reject(new Error(message.error.message));
+        if (message.error) {
+          const error = new Error(message.error.message);
+          error.rpcRejected = true;
+          request.reject(error);
+        }
         else request.resolve(message.result);
       }
       return;
@@ -5553,6 +6222,9 @@ if (window.HackGptAndroid?.openAppUpdate) {
       return;
     }
     if (params?.threadId !== threadId) return;
+    if (message.method.startsWith('turn/') || message.method.startsWith('item/')) {
+      renderedHistoryKey = renderedHistoryData = '';
+    }
     if (message.method === 'thread/tokenUsage/updated' && connectionMode === 'antigravity') {
       antigravityTokens = Number.isFinite(params.tokenUsage?.total?.totalTokens) ? params.tokenUsage.total.totalTokens : null;
       showQuota();
@@ -5560,6 +6232,16 @@ if (window.HackGptAndroid?.openAppUpdate) {
     }
     const item = params.item;
     switch (message.method) {
+      case 'thread/closed':
+        writableThreads.delete(sessionKey('writer', threadId));
+        threadWritable = observingActive = false;
+        if (!turnId) busy = false;
+        sync();
+        break;
+      case 'thread/status/changed':
+        if (!threadWritable) observingActive = params.status?.type === 'active';
+        sync();
+        break;
       case 'serverRequest/resolved':
         approvalCards.get(params.requestId)?.remove();
         approvalCards.delete(params.requestId);
@@ -5567,6 +6249,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
         break;
       case 'turn/started':
         turnId = params.turn.id;
+        if (!historyTurns.some(turn => turn.id === params.turn.id)) historyTurns.push(params.turn);
         busy = true;
         sync();
         break;
@@ -5592,19 +6275,22 @@ if (window.HackGptAndroid?.openAppUpdate) {
         } else showCodexActivity(item);
         break;
       case 'turn/completed':
+        if (!historyTurns.some(turn => turn.id === params.turn.id)) historyTurns.push(params.turn);
         loadQuota();
         stopPending = '';
         notifyTask(params.turn.status === 'completed' ? 'finished' : params.turn.status === 'failed' ? 'failed' : 'stopped');
         for (const row of replies.values()) renderCodexReply(row, messageText.get(row).value);
         turnId = '';
-        busy = false;
+        busy = observingActive = false;
         approvals.replaceChildren();
         approvalCards.clear();
         replies.clear();
         fileChanges.clear();
         outcome = params.turn.status === 'completed' ? 'Finished' : params.turn.status === 'failed' ? 'Failed' : '';
         status.textContent = params.turn.error?.message || '';
+        saveThreadSnapshot();
         sync();
+        releasePhoneThread(threadId).catch(onError);
         break;
     }
   };
@@ -5658,7 +6344,7 @@ if (window.HackGptAndroid?.openAppUpdate) {
     window.getSelection()?.removeAllRanges();
     if (connected) enterMode();
     else if (endpoint && project) { enterMode(); connectToPc(endpoint, project, '', true); }
-    else dialog.showModal();
+    else openConnectionSettings();
   });
   exit.onclick = leaveMode;
   find('codex-disconnect').onclick = () => {
@@ -5691,9 +6377,14 @@ if (window.HackGptAndroid?.openAppUpdate) {
     endpointInput.value = projectInput.value = tokenInput.value = '';
     connectionError.textContent = '';
     showNewSetting(true);
+    openConnectionSettings(true);
     newMode.focus();
   };
-  dialog.addEventListener('close', closeNewSetting);
+  dialog.addEventListener('close', () => {
+    closeNewSetting();
+    connectionDetails.hidden = supportsProfiles;
+    dialog.classList.toggle('connection-picker', supportsProfiles);
+  });
   function selectConnectionMode(mode) {
     closeNewSetting();
     if (mode === connectionMode || connecting || busy) return;
@@ -5714,10 +6405,30 @@ if (window.HackGptAndroid?.openAppUpdate) {
     loadModelPreferences();
     sync();
   }
-  for (const button of modeButtons) button.onclick = () => selectConnectionMode(button.dataset.mode);
+  function activateConnection(mode, edit = false) {
+    if (connecting || busy) return;
+    selectConnectionMode(mode);
+    if (edit || !endpoint || !project) {
+      openConnectionSettings(true);
+      return;
+    }
+    dialog.close();
+    enterMode();
+    if (!connected) connectToPc(endpoint, project, '');
+  }
+  for (const button of modeButtons) {
+    onLongPress(button, () => activateConnection(button.dataset.mode, true));
+    button.onclick = () => activateConnection(button.dataset.mode);
+    button.addEventListener('keydown', event => {
+      if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+        event.preventDefault();
+        activateConnection(button.dataset.mode, true);
+      }
+    });
+  }
   find('codex-new').onclick = () => openThread('').catch(onError);
   find('codex-refresh').onclick = () => {
-    if (connectionMode === 'antigravity') loadQuota();
+    loadQuota();
     refreshWorkspace().catch(onError);
   };
   function clearSentAttachments(pendingKey) {
@@ -5736,7 +6447,11 @@ if (window.HackGptAndroid?.openAppUpdate) {
     try { uncertain = JSON.parse(stored(sessionKey('pending', threadId))); } catch {}
     if (!uncertain) return;
     const turns = thread.turns ?? [];
-    const delivered = turns.slice(uncertain.count).some(turn => turn.items.some(item =>
+    const anchor = turns.findIndex(turn => turn.id === uncertain.priorTurnId);
+    const candidates = Object.hasOwn(uncertain, 'priorTurnId')
+      ? uncertain.priorTurnId ? (anchor < 0 ? [] : turns.slice(anchor + 1)) : turns
+      : historyCursor ? [] : turns.slice(uncertain.count);
+    const delivered = candidates.some(turn => turn.items.some(item =>
       item.type === 'userMessage' && item.content.filter(part => part.type === 'text')
         .some(part => part.text === uncertain.text)));
     if (delivered) {
@@ -5757,17 +6472,21 @@ if (window.HackGptAndroid?.openAppUpdate) {
     const files = [...fileList];
     const draft = prompt.value.trim();
     const message = draft || (files.length ? 'Review the attached files.' : '');
-    if (!message || busy || readingFiles || !connected || connecting) return;
+    if (!message || busy || handoffBusy || syncOperations.size || cachedView || observingActive || readingFiles || !connected || connecting) return;
     if (!threadId) {
       sessionDetail.textContent = 'Choose a project thread or start a new one.';
       return;
     }
     const attempt = connectionAttempt;
+    if (!threadWritable) {
+      if (!await useOnPhone()) return;
+    }
+    if (attempt !== connectionAttempt || prompt.value.trim() !== draft) return;
     const draftKey = sessionKey('draft', threadId);
     const pendingKey = sessionKey('pending', threadId);
     const count = [...log.children].filter(row => messageText.get(row)?.label === 'You').length;
     remember(draftKey, message);
-    remember(pendingKey, JSON.stringify({text: message, count}));
+    remember(pendingKey, JSON.stringify({text: message, count, priorTurnId: historyTurns.at(-1)?.id || ''}));
     if (files.length) pendingCodexFiles.set(pendingKey, {files, fileList});
     else pendingCodexFiles.delete(pendingKey);
     busy = true;
@@ -5798,7 +6517,17 @@ if (window.HackGptAndroid?.openAppUpdate) {
       row.remove();
       if (attempt !== connectionAttempt) return;
       busy = Boolean(turnId);
-      sessionDetail.textContent = 'Delivery is unconfirmed. Review the thread before sending again.';
+      if (error.rpcRejected) {
+        remember(pendingKey, '');
+        clearSentAttachments(pendingKey);
+        ownershipConflict = writerConflict(error);
+        if (ownershipConflict) {
+          writableThreads.delete(sessionKey('writer', threadId));
+          threadWritable = false;
+        }
+        sessionDetail.textContent = error.message + ' Your message was not sent.';
+        if (!busy) releasePhoneThread(threadId).catch(onError);
+      } else sessionDetail.textContent = 'Delivery is unconfirmed. Review the thread before sending again. ' + error.message;
       sync();
     }
   }
